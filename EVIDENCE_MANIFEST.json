@@ -1,0 +1,54 @@
+{
+  "manifestVersion": "1.1",
+  "application": "AGENTRUNNER – UNIVERSE 7",
+  "attribution": "CAPITAL-AI · GAME COCKPIT",
+  "productStatus": "PRIVATE_DEMO_ONLY",
+  "publicationHold": true,
+  "additionalBudgetEur": 0,
+  "vieAssets": [
+    {
+      "assetId": "vie-u7-nebula-deep-01",
+      "path": "/src/assets/images/u7_galactic_nebula_deep_1795893699734.jpg",
+      "status": "HOLD",
+      "licenseStatus": "VIE_GENERATED_PREVIEW"
+    },
+    {
+      "assetId": "vie-u7-globe-zero-preview",
+      "path": "/src/assets/images/genesis_globe_zero_1795892714268.jpg",
+      "status": "NOT_PROVEN",
+      "licenseStatus": "ORIGINAL_ASSET_PLACEHOLDER"
+    },
+    {
+      "assetId": "vie-u7-station-innovation",
+      "path": "/src/assets/images/station_innovation_orbital_1795893700702.jpg",
+      "status": "HOLD",
+      "licenseStatus": "VIE_GENERATED_PREVIEW"
+    },
+    {
+      "assetId": "vie-u7-station-citadel",
+      "path": "/src/assets/images/station_citadel_arena_1795893700935.jpg",
+      "status": "HOLD",
+      "licenseStatus": "VIE_GENERATED_PREVIEW"
+    },
+    {
+      "assetId": "vie-u7-station-observatory",
+      "path": "/src/assets/images/station_nexus_observatory_1795893702039.jpg",
+      "status": "HOLD",
+      "licenseStatus": "VIE_GENERATED_PREVIEW"
+    }
+  ],
+  "gates": {
+    "trust": {
+      "brandingCompliance": 92,
+      "apiAndOwnerIsolationLocal": 95,
+      "budgetAndHold": 100,
+      "liveBackendReadback": "NOT_PROVEN"
+    },
+    "quality": {
+      "brandConsistency": 94,
+      "responsiveAndTouch": 92,
+      "accessibilityWcag22AA": 91,
+      "physicalAndroidTalkBack": "NOT_PROVEN"
+    }
+  }
+}

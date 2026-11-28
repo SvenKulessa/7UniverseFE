@@ -1,0 +1,49 @@
+{
+  "contract": "CAPITAL_AI_AGENT_BRAND_PROFILE@1",
+  "design": "UNIVERSE_7",
+  "brandMark": {
+    "product": "AGENTRUNNER – UNIVERSE 7",
+    "attribution": "CAPITAL-AI · GAME COCKPIT",
+    "claimInternational": "CREATE. CONNECT. COMPETE. EVOLVE.",
+    "claimGerman": "Sieben Farben. Unzählige Agenten. Eine gemeinsame Mission."
+  },
+  "tokens": {
+    "--u7-product": "#67E8F9",
+    "--u7-market": "#B794F4",
+    "--u7-growth": "#F9BF21",
+    "--u7-rag": "#F9A8D4",
+    "--u7-trust": "#F87171",
+    "--u7-platform": "#60A5FA",
+    "--u7-quality": "#4ADE80",
+    "--u7-background": "#081229",
+    "--u7-foreground": "#F8FAFC"
+  },
+  "tokenAliases": {
+    "--u7-cyan": "--u7-product",
+    "--u7-violet": "--u7-market",
+    "--u7-gold": "--u7-growth",
+    "--u7-pink": "--u7-rag",
+    "--u7-rose": "--u7-trust",
+    "--u7-blue": "--u7-platform",
+    "--u7-green": "--u7-quality"
+  },
+  "sectors": [
+    { "id": "PRODUCT", "token": "--u7-product", "hex": "#67E8F9", "station": "Innovation Station", "domain": "Produktentwicklung und Programmierung" },
+    { "id": "MARKET", "token": "--u7-market", "hex": "#B794F4", "station": "Market Intelligence Observatory", "domain": "Marktforschung und Intelligence" },
+    { "id": "GROWTH", "token": "--u7-growth", "hex": "#F9BF21", "station": "Growth Arena", "domain": "Marketing und Social Media" },
+    { "id": "RAG", "token": "--u7-rag", "hex": "#F9A8D4", "station": "Knowledge Nexus", "domain": "Wissen und Informationssuche" },
+    { "id": "TRUST", "token": "--u7-trust", "hex": "#F87171", "station": "Security Citadel", "domain": "Sicherheit und Datenschutz" },
+    { "id": "PLATFORM", "token": "--u7-platform", "hex": "#60A5FA", "station": "Technology Command Center", "domain": "Infrastruktur und Automatisierung" },
+    { "id": "QUALITY", "token": "--u7-quality", "hex": "#4ADE80", "station": "Verification Academy", "domain": "Prüfungen und Benchmarks" }
+  ],
+  "typography": {
+    "display": "Plus Jakarta Sans",
+    "body": "DM Sans",
+    "mono": "JetBrains Mono"
+  },
+  "governance": {
+    "heroGlobeZeroStatus": "ORIGINAL_ASSET_PLACEHOLDER",
+    "publicationHold": true,
+    "additionalBudgetEur": 0
+  }
+}

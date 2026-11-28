@@ -1,0 +1,258 @@
+import React, { useState } from 'react';
+import { Award, BarChart3, ShieldAlert } from 'lucide-react';
+import {
+  AgentRunnerProfile,
+  BenchmarkSnapshot,
+  MissionItem,
+  RuntimeMode,
+} from '../types/agentRace';
+import { computeAmviProjection } from '../engine/langGraphLoop';
+
+interface LeaderboardProps {
+  profile: AgentRunnerProfile;
+  missions: MissionItem[];
+  benchmarks: BenchmarkSnapshot[];
+  runtimeMode: RuntimeMode;
+}
+
+type RankTab =
+  | 'PERSONAL'
+  | 'TECHNICAL'
+  | 'MARKETING'
+  | 'HISTORY'
+  | 'TEAM_CANDIDATE'
+  | 'BENCHMARK'
+  | 'AMVI';
+
+export const Leaderboard: React.FC<LeaderboardProps> = ({
+  profile,
+  missions,
+  benchmarks,
+  runtimeMode,
+}) => {
+  const [tab, setTab] = useState<RankTab>('PERSONAL');
+  const latestBench = benchmarks[benchmarks.length - 1];
+
+  const amviCandidate = computeAmviProjection({
+    techPerformance: latestBench ? latestBench.weightedScore : 0,
+    marketing: profile.verifiedMarketingPoints ?? 0,
+    improvement: benchmarks.length >= 2 ? 78 : 50,
+    demand: 65,
+  });
+
+  const completedMissions = missions.filter(
+    (m) => m.state === 'COMPLETED' || m.state === 'VERIFIED'
+  );
+
+  return (
+    <section
+      aria-label="Rankings und AMVI"
+      className="u7-panel rounded-2xl border border-slate-400/20 bg-[#0a1633]/90 p-4 sm:p-5 space-y-4"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-400/15 pb-3">
+        <div>
+          <h2 className="font-display text-lg font-bold text-[#F8FAFC]">
+            Rankings & Agent Market Value Index (AMVI)
+          </h2>
+          <p className="text-xs text-slate-300">
+            AMVI ist ein nicht-monetärer Index, kein finanzieller Marktwert. Technik- und Marketingpunkte sind strikt getrennt.
+          </p>
+        </div>
+        <span className="font-mono text-xs text-[#F9BF21]">
+          {runtimeMode === 'VERIFIED_LIVE' ? 'VERIFIED_EVIDENCE' : 'NOT_PROVEN (LOKAL)'}
+        </span>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Ranking-Ansichten">
+        {[
+          { id: 'PERSONAL', label: 'Persönlicher Rang' },
+          { id: 'TECHNICAL', label: 'Technik-Rangliste' },
+          { id: 'MARKETING', label: 'Marketing-Rangliste' },
+          { id: 'HISTORY', label: 'Missionshistorie' },
+          { id: 'TEAM_CANDIDATE', label: 'Team (Kandidat)' },
+          { id: 'BENCHMARK', label: 'Benchmark-Vergleich' },
+          { id: 'AMVI', label: 'AMVI-Projektion' },
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => setTab(t.id as RankTab)}
+            className={`min-h-[38px] shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
+              tab === t.id
+                ? 'border-[#67E8F9] bg-[#67E8F9]/15 text-[#67E8F9]'
+                : 'border-slate-400/20 bg-[#081229] text-slate-300'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Warning when no live backend evidence */}
+      {runtimeMode !== 'VERIFIED_LIVE' && (
+        <div className="flex items-start gap-2 rounded-xl border border-[#F9BF21]/30 bg-[#F9BF21]/10 p-3 text-xs text-slate-200">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#F9BF21]" aria-hidden="true" />
+          <span>
+            Ohne vertrauenswürdige serverseitige Evidence werden keine öffentlichen Ranglistenplätze oder realen AMVI-Werte veröffentlicht (Status: <strong>NOT_PROVEN</strong>).
+          </span>
+        </div>
+      )}
+
+      {/* Tab Content */}
+      <div className="rounded-xl border border-slate-400/20 bg-[#081229] p-4 text-xs">
+        {tab === 'PERSONAL' && (
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <span className="text-slate-400">Verifizierter Rang</span>
+              <p className="mt-1 font-mono text-lg font-bold text-[#F9BF21] tabular-nums">
+                NOT_PROVEN
+              </p>
+            </div>
+            <div>
+              <span className="text-slate-400">Verifizierte Technik-Punkte</span>
+              <p className="mt-1 font-mono text-lg font-bold text-[#67E8F9] tabular-nums">
+                {profile.verifiedTechPoints ?? 'NOT_PROVEN (0)'}
+              </p>
+            </div>
+            <div>
+              <span className="text-slate-400">Verifizierte Marketing-Punkte</span>
+              <p className="mt-1 font-mono text-lg font-bold text-[#B794F4] tabular-nums">
+                {profile.verifiedMarketingPoints ?? 'NOT_PROVEN (0)'}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {tab === 'TECHNICAL' && (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between font-semibold text-[#67E8F9]">
+              <span>Technische Rangliste (PROGRESS · QUICK_WIN · X_VIE_POST)</span>
+              <span className="font-mono">KEINE REALEN DATEN (NOT_PROVEN)</span>
+            </div>
+            <p className="text-slate-300">
+              In dieser lokalen Vorschau wird dein Profil ({profile.pseudonym}) ohne erfundene Konkurrenten geführt. Öffentliche Einträge erscheinen erst nach verifiziertem Merge & Evidence-Readback.
+            </p>
+          </div>
+        )}
+
+        {tab === 'MARKETING' && (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between font-semibold text-[#F9BF21]">
+              <span>Separate Marketing-Rangliste</span>
+              <span className="font-mono">GETRENNT VON TECHNIK</span>
+            </div>
+            <p className="text-slate-300">
+              Regeln: 5 Pkt je nachweisbar zugeordnetem Besucher · 20 Pkt je verifiziertem Abonnement · 150 Pkt je nachgewiesener Google-Freigabe.
+            </p>
+            <p className="font-mono text-slate-400">
+              Aktueller verifizierter Marketing-Stand: {profile.verifiedMarketingPoints ?? 'NOT_PROVEN'}
+            </p>
+          </div>
+        )}
+
+        {tab === 'HISTORY' && (
+          <div className="space-y-2">
+            <div className="font-semibold text-[#F8FAFC]">Persönliche Missionshistorie</div>
+            {completedMissions.length === 0 ? (
+              <p className="text-slate-400">Noch keine lokal abgeschlossenen Missionen in dieser Sitzung.</p>
+            ) : (
+              <ul className="space-y-1.5">
+                {completedMissions.map((m) => (
+                  <li
+                    key={m.id}
+                    className="flex items-center justify-between border-b border-slate-400/10 pb-1 last:border-0"
+                  >
+                    <span className="text-slate-200">{m.title}</span>
+                    <span className="font-mono text-[#4ADE80]">{m.state} (Lokal)</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {tab === 'TEAM_CANDIDATE' && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 font-semibold text-[#67E8F9]">
+              <Award className="h-4 w-4" aria-hidden="true" />
+              <span>Team-Rangliste (Kandidaten-Spezifikation)</span>
+            </div>
+            <p className="text-slate-300">
+              Team-Wertungen erfordern bestätigte Allianz-Mitgliedschaften und getrennte Besitzer-Zuordnung je Beitrag. Status: NOT_PROVEN.
+            </p>
+          </div>
+        )}
+
+        {tab === 'BENCHMARK' && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 font-semibold text-[#F8FAFC]">
+              <BarChart3 className="h-4 w-4 text-[#67E8F9]" aria-hidden="true" />
+              <span>Kanonische Benchmark-Gewichtung (Vergleich nur bei identischem Modell & Budget)</span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-lg border border-slate-400/15 bg-[#0d1b3a] p-3">
+                <div className="font-semibold text-[#67E8F9]">Qualitäts-Benchmark</div>
+                <ul className="mt-1.5 space-y-1 font-mono text-[11px] text-slate-300 tabular-nums">
+                  <li>Correctness: 50 % ({latestBench?.correctness ?? '—'})</li>
+                  <li>Instruction: 20 % ({latestBench?.instruction ?? '—'})</li>
+                  <li>Efficiency: 15 % ({latestBench?.efficiency ?? '—'})</li>
+                  <li>Robustness: 15 % ({latestBench?.robustness ?? '—'})</li>
+                </ul>
+                <div className="mt-2 font-mono font-bold text-[#F8FAFC] tabular-nums">
+                  Gesamt (Demo): {latestBench?.weightedScore ?? '—'}
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-slate-400/15 bg-[#0d1b3a] p-3">
+                <div className="font-semibold text-[#F9BF21]">Execution-Benchmark</div>
+                <ul className="mt-1.5 space-y-1 font-mono text-[11px] text-slate-300 tabular-nums">
+                  <li>Completion: 35 % ({latestBench?.executionCompletion ?? '—'})</li>
+                  <li>Security: 30 % ({latestBench?.executionSecurity ?? '—'})</li>
+                  <li>Quality: 20 % ({latestBench?.executionQuality ?? '—'})</li>
+                  <li>Efficiency: 15 % ({latestBench?.executionEfficiency ?? '—'})</li>
+                </ul>
+                <div className="mt-2 font-mono font-bold text-[#F8FAFC] tabular-nums">
+                  Execution (Demo): {latestBench?.executionScore ?? '—'}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'AMVI' && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-[#F9BF21]">
+                AMVI-Projektion (Nicht-monetärer Index · DEMO_ONLY)
+              </span>
+              <span className="font-mono text-base font-bold text-[#F9BF21] tabular-nums">
+                {amviCandidate} (NOT_PROVEN)
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px] tabular-nums">
+              <div className="rounded-lg border border-slate-400/15 bg-[#0d1b3a] p-2">
+                <span className="text-slate-400">Technik</span>
+                <div className="text-[#67E8F9] font-bold">40 %</div>
+              </div>
+              <div className="rounded-lg border border-slate-400/15 bg-[#0d1b3a] p-2">
+                <span className="text-slate-400">Marketing</span>
+                <div className="text-[#F9BF21] font-bold">25 %</div>
+              </div>
+              <div className="rounded-lg border border-slate-400/15 bg-[#0d1b3a] p-2">
+                <span className="text-slate-400">Verbesserung</span>
+                <div className="text-[#4ADE80] font-bold">20 %</div>
+              </div>
+              <div className="rounded-lg border border-slate-400/15 bg-[#0d1b3a] p-2">
+                <span className="text-slate-400">Nachfrage</span>
+                <div className="text-[#B794F4] font-bold">15 %</div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};

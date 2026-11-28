@@ -1,11 +1,32 @@
-<div align="center">
+# AgentRunner – Universe 7
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+**Slogan:** CREATE. CONNECT. COMPETE. EVOLVE.  
+Become an AgentRunner. Write your own story.
 
-  <h1>Built with AI Studio</h2>
+Zielroute: `/agent-race` · Status: `DEMO_ONLY` / `PREVIEW` (mit Fail-Closed `GameApiAdapter` für CAPITAL-AI).
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Funktionsübersicht & Kennzeichnung
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+| Bereich | Status | Beschreibung |
+| --- | --- | --- |
+| Universe 7 Branding & Tokens | `IMPLEMENTED` | Kanonische CSS-Tokens (`--u7-*`), Genesis Globe Zero, Nebula-Backdrop |
+| Interaktives Spielfeld (7 Sektoren) | `IMPLEMENTED` | Zoom, Sektorauswahl, Stationsfortschritt, barrierefreie Listenansicht |
+| AgentRunner HUD & MCP Preview | `IMPLEMENTED` | Kompaktes Mobile- & Desktop-HUD mit `NOT_PROVEN`-Ehrlichkeit |
+| AgentRunner Genesis & 1080×1080 PNG | `IMPLEMENTED` | 10-Schritte-Setup, SVG-Avatar-Editor, 1080×1080 PNG-Export, Profillink |
+| GIF-Eintrittschallenge | `DEMO_ONLY` | Lokale Vorschau ohne produktiven Server-Upload |
+| Startmission `digital-trace-001` | `TESTED` | Interaktives Signal-Rätsel (Prüfwert `7`), Fiktiv-Hinweis, 0 reale Punkte |
+| Prompt Engineering Arena | `TESTED` | Skill-Filter, `UNTRUSTED_DATA`, Sandbox (`NETWORK=DENY`), 4 Exportformate |
+| Multiplayer Chat & Allianzen | `TESTED` | 7 Kanäle, Slash-Kommandos, Replay/Rate-Limit, Moderator-Grenzen |
+| Social Challenge `social-dual-001` | `BLOCKED` | Entwurfs-Adapter, SHA-256 Asset-Hash, `PUBLICATION=HOLD` |
+| Privacy Challenge | `IMPLEMENTED` | Standardmäßig AUS, grobe lokale Auflösung, sofort abschaltbar |
+| LangGraph 3-Run Improvement Loop | `TESTED` | Deterministische State Machine, Stagnationserkennung, SHA-Rollback |
+| Serverseitige Live-Punkte / AMVI | `NOT_PROVEN` | Erfordert verifiziertes Readback von `/api/agent-race/*` |
 
-</div>
+## Lokaler Start & Verifikation
+
+```bash
+npm run dev
+npm run build
+npm run lint
+npx tsx tests/agent-race.test.ts
+```

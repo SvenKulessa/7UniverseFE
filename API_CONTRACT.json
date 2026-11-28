@@ -1,0 +1,50 @@
+{
+  "contract": "AGENT_RUNNER_GAME_FIELD@1",
+  "gameContract": "CAPITAL_AI_AGENT_RACE@1",
+  "targetRoute": "/agent-race",
+  "security": "AGENT_RACE_API_SECURITY@1",
+  "runtimeModes": ["DEMO", "PREVIEW", "VERIFIED_LIVE"],
+  "failClosed": true,
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/agent-race/mission",
+      "status": "CANDIDATE_CONTRACT",
+      "auth": "Same-origin session cookie / server-side verification"
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-race/tasks",
+      "status": "CANDIDATE_CONTRACT",
+      "auth": "Same-origin session cookie / server-side verification"
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-race/status",
+      "status": "CANDIDATE_CONTRACT",
+      "fields": ["ok", "registeredParticipants", "activeParticipants5m", "lastReadbackAt", "guestCapacityCap"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-race/dashboard",
+      "status": "CANDIDATE_CONTRACT",
+      "fields": ["verifiedTechPoints", "verifiedMarketingPoints", "lastEvidenceAt", "verifiedReadback"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/agent-race/join",
+      "status": "GUEST_CANDIDATE_PR_1029",
+      "sessionPolicy": {
+        "cookie": "HttpOnly; Secure; SameSite=Lax/None",
+        "ttlHours": 24,
+        "guestCapacityCap": 100,
+        "csrf": "Exact Origin check + X-Requested-With + Idempotency-Key"
+      }
+    }
+  ],
+  "clientRestrictions": {
+    "localStorageTokensAllowed": false,
+    "wildcardCorsAllowed": false,
+    "clientSideVerifiedPointsAllowed": false
+  }
+}
