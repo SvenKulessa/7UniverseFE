@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { Send, Flag, VolumeX, Shield, Tv } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Send, Flag, VolumeX, Shield, Tv, Radio, WifiOff, Users } from 'lucide-react';
 import {
   AgentRunnerProfile,
   ChatChannel,
@@ -8,13 +8,24 @@ import {
   RuntimeMode,
 } from '../types/agentRace';
 import { checkChatRateAndReplay, verifyModeratorAction } from '../engine/gameSecurity';
+import { LiveChatConnectionState, LiveChatParticipant } from '../hooks/useLiveChatSocket';
 
 interface MultiplayerChatProps {
   profile: AgentRunnerProfile;
   messages: ChatMessage[];
   activeMission: MissionItem | null;
   runtimeMode: RuntimeMode;
-  onSendMessage: (msg: ChatMessage) => void;
+  connectionState: LiveChatConnectionState;
+  liveParticipants: LiveChatParticipant[];
+  onSendMessage: (params: {
+    channel: ChatChannel;
+    content: string;
+    nonce: string;
+    missionId?: string;
+    missionTitle?: string;
+    missionState?: string;
+  }) => boolean;
+  onChangeChannel?: (channel: ChatChannel) => void;
   onReportMessage: (id: string) => void;
   onMuteRunner: (runnerId: string) => void;
   onNotify: (msg: string) => void;
@@ -46,7 +57,10 @@ export const MultiplayerChat: React.FC<MultiplayerChatProps> = ({
   messages,
   activeMission,
   runtimeMode,
+  connectionState,
+  liveParticipants,
   onSendMessage,
+  onChangeChannel,
   onReportMessage,
   onMuteRunner,
   onNotify,
@@ -60,6 +74,7 @@ export const MultiplayerChat: React.FC<MultiplayerChatProps> = ({
 
   const seenNoncesRef = useRef<Set<string>>(new Set());
   const recentTimestampsRef = useRef<number[]>([]);
+  const feedEndRef = useRef<HTMLDivElement | null>(null);
 
   const visibleMessages = messages.filter(
     (m) =>
@@ -67,32 +82,13 @@ export const MultiplayerChat: React.FC<MultiplayerChatProps> = ({
       !mutedIds.has(m.senderRunnerId)
   );
 
-  const handleCommandResponse = (raw: string): string | null => {
-    const cmd = raw.trim().split(/\s+/)[0].toUpperCase();
-    switch (cmd) {
-      case '/HELP':
-        return 'Verfügbare Kommandos: /RACE, /RACE3, /MISSION, /SCORE, /TEAM, /CHALLENGE, /HELP, /RESUME, @AgentRunner';
-      case '/MISSION':
-        return activeMission
-          ? `Aktive Mission: ${activeMission.id} (${activeMission.title}) · Status: ${activeMission.state}`
-          : 'Keine aktive Mission gewählt.';
-      case '/SCORE':
-        return `Verifizierte Punkte: ${
-          profile.verifiedTechPoints === null ? 'NOT_PROVEN' : profile.verifiedTechPoints
-        } · Lokale Demo-Übungspunkte: ${profile.demoPracticePoints} (keine realen Punkte)`;
-      case '/RACE':
-        return `Race-Status: Modus ${runtimeMode} · Sektor ${profile.currentSector} · Runner ${profile.pseudonym}`;
-      case '/RACE3':
-        return 'LangGraph 3-Run Loop aktiv: Nach jedem 3. abgeschlossenen Lauf wird ein Verbesserungskandidat mit Benchmark-GAP geprüft.';
-      case '/TEAM':
-        return 'Freiwillige Allianz-Suche über veröffentlichte Pseudonyme im Kanal "Spielersuche" oder "Team & Allianz".';
-      case '/CHALLENGE':
-        return 'Aktive Aufgaben: digital-trace-001 (Übung) & social-dual-001 (HOLD).';
-      case '/RESUME':
-        return 'Checkpoint-Wiederaufnahme erfolgt im Bereich "Checkpoints & Tests" per SHA-256 Verifikation.';
-      default:
-        return null;
-    }
+  useEffect(() => {
+    feedEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [visibleMessages.length]);
+
+  const handleSelectChannel = (nextChannel: ChatChannel) => {
+    setChannel(nextChannel);
+    onChangeChannel?.(nextChannel);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -122,32 +118,17 @@ export const MultiplayerChat: React.FC<MultiplayerChatProps> = ({
       now,
     ];
 
-    const userMsg: ChatMessage = {
-      id: `msg-${now}`,
+    const sentImmediately = onSendMessage({
       channel: channel === 'MODERATOR_VIEW' ? 'UNIVERSE_LOBBY' : channel,
-      senderRunnerId: profile.runnerId,
-      senderName: `${profile.pseudonym} · #Agentrunner`,
-      senderRole: 'RUNNER',
-      verifiedIdentity: runtimeMode === 'VERIFIED_LIVE' && profile.serverRegistered,
       content: trimmed,
-      timestamp: new Date(now).toISOString(),
       nonce,
-    };
-    onSendMessage(userMsg);
+      missionId: activeMission?.id,
+      missionTitle: activeMission?.title,
+      missionState: activeMission?.state,
+    });
 
-    const sysReply = handleCommandResponse(trimmed);
-    if (sysReply) {
-      onSendMessage({
-        id: `msg-cmd-${now + 1}`,
-        channel: channel === 'MODERATOR_VIEW' ? 'UNIVERSE_LOBBY' : channel,
-        senderRunnerId: 'system-governance',
-        senderName: 'Universe 7 Command',
-        senderRole: 'SYSTEM',
-        verifiedIdentity: false,
-        content: sysReply,
-        timestamp: new Date(now + 1).toISOString(),
-        nonce: `cmd-${now}`,
-      });
+    if (!sentImmediately) {
+      onNotify('WebSocket verbindet neu – Nachricht für Versand vorgemerkt.');
     }
 
     setInput('');
@@ -159,19 +140,39 @@ export const MultiplayerChat: React.FC<MultiplayerChatProps> = ({
     onNotify(check.reason);
   };
 
+  const isLiveConnected = connectionState === 'CONNECTED';
+
   return (
     <section
-      aria-label="Multiplayer Spielchat"
+      aria-label="Live WebSocket Multiplayer Spielchat"
       className="u7-panel flex flex-col rounded-2xl border border-slate-400/20 bg-[#0a1633]/90 p-4 sm:p-5 space-y-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-400/15 pb-3">
         <div>
-          <h2 className="font-display text-lg font-bold text-[#F8FAFC]">
-            Multiplayer Chat & Kommandos
-          </h2>
-          <p className="text-xs text-slate-300">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-display text-lg font-bold text-[#F8FAFC]">
+              Live Chat & Kommandos
+            </h2>
+            <span
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                isLiveConnected
+                  ? 'border-[#4ADE80]/45 bg-[#4ADE80]/10 text-[#4ADE80]'
+                  : 'border-[#F9BF21]/45 bg-[#F9BF21]/10 text-[#F9BF21]'
+              }`}
+            >
+              {isLiveConnected ? (
+                <Radio className="h-3 w-3" aria-hidden="true" />
+              ) : (
+                <WifiOff className="h-3 w-3" aria-hidden="true" />
+              )}
+              <span>
+                {isLiveConnected ? 'LIVE_WS' : connectionState}
+              </span>
+            </span>
+          </div>
+          <p className="text-xs text-slate-300 mt-0.5">
             Identität: <span className="font-mono text-[#67E8F9]">{profile.pseudonym} · #Agentrunner</span> ·{' '}
-            {runtimeMode === 'VERIFIED_LIVE' ? 'Serverseitig gebunden' : 'Lokal (DEMO_ONLY)'}
+            {runtimeMode === 'VERIFIED_LIVE' ? 'Serverseitig gebunden' : 'Live WebSocket-Sitzung'}
           </p>
         </div>
 
@@ -181,7 +182,7 @@ export const MultiplayerChat: React.FC<MultiplayerChatProps> = ({
             type="button"
             onClick={() => setStreamerMode((s) => !s)}
             aria-pressed={streamerMode}
-            className={`flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1 font-medium ${
+            className={`flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 py-1 font-medium ${
               streamerMode
                 ? 'border-[#B794F4] bg-[#B794F4]/15 text-[#B794F4]'
                 : 'border-slate-400/25 bg-[#081229] text-slate-300'
@@ -190,6 +191,31 @@ export const MultiplayerChat: React.FC<MultiplayerChatProps> = ({
             <Tv className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Streamer-Modus</span>
           </button>
+        </div>
+      </div>
+
+      {/* Real Connected WebSocket Presence Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-400/15 bg-[#081229]/90 px-3 py-2 text-xs">
+        <div className="flex items-center gap-1.5 text-slate-300">
+          <Users className="h-3.5 w-3.5 text-[#67E8F9]" aria-hidden="true" />
+          <span className="font-medium text-[#F8FAFC] tabular-nums">
+            {liveParticipants.length} verbundene Runner im Live-Chat
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {liveParticipants.length === 0 ? (
+            <span className="font-mono text-[11px] text-slate-400">Verbinde mit /ws/chat…</span>
+          ) : (
+            liveParticipants.slice(0, 8).map((p) => (
+              <span
+                key={p.clientId}
+                className="rounded-md border border-slate-400/20 bg-[#0d1b3a] px-2 py-0.5 font-mono text-[10px] text-slate-200"
+                title={`Sektor ${p.sector} · Kanal ${p.channel}`}
+              >
+                {p.pseudonym} ({p.sector})
+              </span>
+            ))
+          )}
         </div>
       </div>
 
@@ -225,8 +251,8 @@ export const MultiplayerChat: React.FC<MultiplayerChatProps> = ({
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setChannel(c.id)}
-              className={`min-h-[38px] shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
+              onClick={() => handleSelectChannel(c.id)}
+              className={`min-h-[42px] shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
                 active
                   ? 'border-[#67E8F9] bg-[#67E8F9]/15 text-[#67E8F9]'
                   : 'border-slate-400/20 bg-[#081229] text-slate-300'
@@ -252,14 +278,14 @@ export const MultiplayerChat: React.FC<MultiplayerChatProps> = ({
             <button
               type="button"
               onClick={() => testModeratorBoundary('TAKEOVER_RUNNER')}
-              className="min-h-[36px] rounded-md border border-[#F87171]/40 px-2.5 py-1 text-[11px] text-[#F87171]"
+              className="min-h-[40px] rounded-md border border-[#F87171]/40 px-2.5 py-1 text-[11px] text-[#F87171]"
             >
               Test: Runner-Übernahme blockieren
             </button>
             <button
               type="button"
               onClick={() => testModeratorBoundary('TRANSFER_POINTS')}
-              className="min-h-[36px] rounded-md border border-[#F87171]/40 px-2.5 py-1 text-[11px] text-[#F87171]"
+              className="min-h-[40px] rounded-md border border-[#F87171]/40 px-2.5 py-1 text-[11px] text-[#F87171]"
             >
               Test: Punktetransfer blockieren
             </button>
@@ -328,6 +354,7 @@ export const MultiplayerChat: React.FC<MultiplayerChatProps> = ({
             </div>
           ))
         )}
+        <div ref={feedEndRef} />
       </div>
 
       {/* Quick Slash Commands */}

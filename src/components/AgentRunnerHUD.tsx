@@ -59,8 +59,13 @@ export const AgentRunnerHUD: React.FC<AgentRunnerHUDProps> = ({
     >
       {/* Compact Primary Bar */}
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-1.5 lg:px-6">
-        {/* Left: Avatar + Runner Name + Class + Sector */}
+        {/* Left: Brand Logo + Avatar + Runner Name + Class + Sector */}
         <div className="flex min-w-0 items-center gap-2">
+          <img
+            src="/assets/aistudio/capital-ai-avatar-1024x1024_ca86d9dd.png"
+            alt="CAPITAL-AI"
+            className="h-8 w-8 shrink-0 rounded-lg border border-[#F9BF21]/40 object-cover"
+          />
           <button
             type="button"
             onClick={onNavigateProfile}

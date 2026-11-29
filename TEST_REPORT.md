@@ -1,8 +1,8 @@
-# Test Report — AgentRunner – Universe 7
+# Test Report — AgentRunner – Universe 7 & Brand OS
 
 Ausgeführter Testbefehl: `npx tsx tests/agent-race.test.ts` (Exit-Code `0`)
 
-## Ausgeführte TRUST- & QUALITY-Tests (11/11 bestanden)
+## Ausgeführte TRUST- & QUALITY-Tests (12/12 bestanden)
 
 | # | Kategorie | Testfall | Ergebnis |
 | --- | --- | --- | --- |
@@ -17,10 +17,12 @@ Ausgeführter Testbefehl: `npx tsx tests/agent-race.test.ts` (Exit-Code `0`)
 | 9 | `TRUST` | `UNTRUSTED_DATA` Prompt-Sandbox-Prüfung | `PASS` |
 | 10 | `QUALITY` | Benchmark-, Execution- & AMVI-Gewichte + 3-Run Improvement Loop (`HOLD_REVIEW_REQUIRED`) | `PASS` |
 | 11 | `TRUST` | SHA-256 Integritäts-Hash & Fail-Closed API-Adapter (`MockGameAdapter` / `GameApiAdapter`) | `PASS` |
+| 12 | `QUALITY` | Universal Brand OS Vertragsvollständigkeit (11 Upload-Assets mit 64-Hex SHA-256, 5 Brand Kits, 8 Plattformadapter, 7 Produkt-Templates) | `PASS` |
 
 ## Offene / Nicht produktiv nachgewiesene Bereiche (`NOT_PROVEN` / `DEMO_ONLY`)
 
 - Produktiver GIF-Upload & Server-Registrierung (`POST /api/agent-race/join`): `DEMO_ONLY` / `NOT_PROVEN` (erfordert aktives CAPITAL-AI Backend).
 - Echte Punktevergabe & öffentliche Rankings: `NOT_PROVEN` (in lokaler Vorschau deaktiviert).
-- Social Publishing (`social-dual-001`): `BLOCKED` (`PUBLICATION=HOLD`).
-- Browser-Interaktionstests (Navigation, 1080×1080 PNG-Export, Listenansicht, Checkpoint-Export/Import): In der UI unter **Trust · Quality · Tests** ausführbar.
+- Social Publishing (`social-dual-001`) & Drive-Archivierung (`CAPITAL-AI/10_Product/Branding`, `CAPITAL-AI/80_Legal/Licenses`): `HOLD` (`PUBLICATION=HOLD`).
+- Physischer Android-/TalkBack-Gerätetest: `NOT_PROVEN` (in Build-Sandbox nicht verfügbar).
+- Live-SHA-256-Readback im Browser für alle 11 Assets: Im Tab **Brand OS → Assets & Audit** interaktiv ausführbar (`crypto.subtle.digest`).

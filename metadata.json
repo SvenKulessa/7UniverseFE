@@ -2,5 +2,7 @@
   "name": "AgentRunner – Universe 7",
   "description": "CREATE. CONNECT. COMPETE. EVOLVE. Become an AgentRunner. Write your own story. Interaktives Universe-7-Spielfeld für Capital-AI.online (/agent-race).",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

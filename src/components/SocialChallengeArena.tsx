@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Share2, Copy, Check, Lock, FileCheck } from 'lucide-react';
+import { Copy, Check, Lock, FileCheck } from 'lucide-react';
 import { computeSha256Hex } from '../engine/gameSecurity';
 
 interface SocialChallengeArenaProps {
@@ -87,25 +87,31 @@ export const SocialChallengeArena: React.FC<SocialChallengeArenaProps> = ({
             <span>Instagram-Entwurf (1080×1080 PNG)</span>
             <span className="font-mono text-[10px]">1:1</span>
           </div>
-          <div className="flex aspect-square max-h-44 w-full flex-col items-center justify-center rounded-lg border border-slate-400/20 bg-[#0d1b3a] p-4 text-center">
-            <span className="font-mono text-[11px] text-[#67E8F9]">CAPITAL-AI · UNIVERSE 7</span>
-            <span className="mt-1 font-display text-base font-bold text-[#F8FAFC]">{runnerName}</span>
-            <span className="mt-1 font-mono text-[11px] text-[#F9BF21]">#Agentrunner</span>
-            <span className="mt-2 text-[10px] text-slate-400">Exportierbar im Avatar-Editor</span>
+          <div className="relative flex aspect-square max-h-56 w-full flex-col items-center justify-center overflow-hidden rounded-lg border border-slate-400/20 bg-[#050c1d]">
+            <img
+              src="/assets/aistudio/file_000000002a6082439e9b9100ba616d28_eb2b9d33.png"
+              alt="CAPITAL-AI RACE3 #Agentrunner Emblem"
+              className="h-full w-full object-contain"
+            />
+            <span className="absolute bottom-2 rounded bg-[#081229]/90 px-2 py-0.5 font-mono text-[10px] text-[#67E8F9]">
+              Runner: {runnerName} · #Agentrunner
+            </span>
           </div>
         </div>
 
         <div className="rounded-xl border border-slate-400/20 bg-[#081229] p-3 space-y-2">
           <div className="flex items-center justify-between font-semibold text-[#F87171]">
             <span>YouTube-Entwurf (MP4-Short)</span>
-            <span className="font-mono text-[10px]">9:16 · PREVIEW_ONLY</span>
+            <span className="font-mono text-[10px]">20s · HOLD</span>
           </div>
-          <div className="flex h-44 w-full flex-col items-center justify-center rounded-lg border border-slate-400/20 bg-[#0d1b3a] p-4 text-center">
-            <Share2 className="h-6 w-6 text-[#F87171]" aria-hidden="true" />
-            <span className="mt-2 font-medium text-[#F8FAFC]">SmartClip Short-Storyboard</span>
-            <span className="mt-1 text-[11px] text-slate-400">
-              Kein automatisches Video-Rendering / kein Auto-Upload aktiv
-            </span>
+          <div className="flex h-56 w-full flex-col items-center justify-center overflow-hidden rounded-lg border border-slate-400/20 bg-[#050c1d]">
+            <video
+              src="/assets/aistudio/AgentRunner_Find_Pippi_20s_1__c0b0dd26.mp4"
+              controls
+              preload="metadata"
+              aria-label="AgentRunner Find Pippi 20s Short Vorschau (PUBLICATION=HOLD)"
+              className="h-full w-full object-contain"
+            />
           </div>
         </div>
       </div>

@@ -1,0 +1,121 @@
+{
+  "contract": "CAPITAL_AI_UNIVERSE_BRAND_OS@1",
+  "alignedContracts": [
+    "CAPITAL_AI_AGENT_BRAND_PROFILE@1",
+    "CAPITAL_AI_AGENT_RACE@1",
+    "AGENT_RUNNER_GAME_FIELD@1",
+    "AGENT_RUNNER_CHAT_HUD@1",
+    "AGENT_RACE_API_SECURITY@1"
+  ],
+  "repository": "SvenKulessa/Capital-AI",
+  "targetRoute": "/agent-race",
+  "productStatus": "PRIVATE_DEMO_ONLY",
+  "publicationStatus": "HOLD",
+  "additionalBudgetEur": 0,
+  "tokens": {
+    "sectors": {
+      "product": "#67E8F9",
+      "market": "#B794F4",
+      "growth": "#F9BF21",
+      "rag": "#F9A8D4",
+      "trust": "#F87171",
+      "platform": "#60A5FA",
+      "quality": "#4ADE80"
+    },
+    "surface": {
+      "background": "#081229",
+      "foreground": "#F8FAFC"
+    },
+    "colorRule": "2-4 complementary active colors per view (Universe 7 Brand Manifest)"
+  },
+  "universalBrandKits": [
+    "WEB_BRAND_KIT",
+    "AGENTRUNNER_GAME_KIT",
+    "THIRD_PARTY_APP_KIT",
+    "EXTERNAL_PRODUCT_GENERATION_KIT",
+    "IDENTITY_PROFILE_KIT"
+  ],
+  "platformAdapters": [
+    { "id": "WEB", "status": "IMPLEMENTED", "formats": ["SVG", "PNG", "WebP", "AVIF", "CSS-Variablen", "JSON"] },
+    { "id": "ANDROID", "status": "IMPLEMENTED", "formats": ["XML colors.xml", "PNG (mdpi-xxxhdpi)", "Adaptive Icon SVG"] },
+    { "id": "CHATGPT_MCP", "status": "IMPLEMENTED", "formats": ["MCP HUD Card", "JSON Schema"] },
+    { "id": "GOOGLE_GEMINI", "status": "IMPLEMENTED", "formats": ["JSON Design Tokens", "PNG", "WebP"] },
+    { "id": "MICROSOFT_M365", "status": "IMPLEMENTED", "formats": ["M365 Theme JSON", "SVG", "PNG"] },
+    { "id": "SOCIAL_MEDIA", "status": "HOLD_CAPABILITY_CHECK", "formats": ["1080x1080 PNG", "MP4-Short"] },
+    { "id": "EXTERNAL_PRODUCTS", "status": "IMPLEMENTED", "formats": ["PNG", "WebP", "JSON Metadata"] },
+    { "id": "DOCUMENTS", "status": "IMPLEMENTED", "formats": ["Markdown", "JSON Tokens", "SVG", "PNG"] }
+  ],
+  "driveArchiveTargets": {
+    "branding": "CAPITAL-AI/10_Product/Branding",
+    "licenses": "CAPITAL-AI/80_Legal/Licenses",
+    "syncStatus": "HOLD"
+  },
+  "authenticUploadedAssets": [
+    {
+      "id": "cai-logo-1024",
+      "path": "/assets/aistudio/capital-ai-avatar-1024x1024_ca86d9dd.png",
+      "sha256": "ca86d9dd1551ff1e5febf900516bcc74a016229a8d44f31ce7b7e53fc1068f8d",
+      "governanceBoundary": "PUBLIC_SAFE"
+    },
+    {
+      "id": "cai-hero-globe-zero",
+      "path": "/assets/aistudio/21fd3146fe4b83a22c6380f3575d019ce0d8ea65f13666fa0b9be93193da6aa0_a6e3e53c.png",
+      "sha256": "a6e3e53cad39d8b2a136c068a6de94b888cadca9d3aa2829aaab9de86dfa99a7",
+      "governanceBoundary": "PUBLIC_SAFE"
+    },
+    {
+      "id": "cai-nebula-universe7",
+      "path": "/assets/aistudio/file_00000000f39c81f4887c499d2b487dc0_e426dc1d.png",
+      "sha256": "e426dc1ddb2c91fc4713b4af1a71df8425119233d8b3c0103734ca93ec66aa0e",
+      "governanceBoundary": "PUBLIC_SAFE"
+    },
+    {
+      "id": "cai-analytics-orbit",
+      "path": "/assets/aistudio/analytics-universe-orbit_e691753f.webp",
+      "sha256": "e691753fd5ffd8db1a9b0ad878c56f091409a55a8fcd8c06ecbe9ebef0b69c65",
+      "governanceBoundary": "PUBLIC_SAFE"
+    },
+    {
+      "id": "cai-eif-framework",
+      "path": "/assets/aistudio/file_00000000112881f4b691c42b6bb05669_1f6aebd1.png",
+      "sha256": "1f6aebd14a8e6de6f5b7a9d04b4191db5e54893285e09dbd2e0f8f859d0b34cd",
+      "governanceBoundary": "PUBLIC_SAFE"
+    },
+    {
+      "id": "cai-race3-emblem",
+      "path": "/assets/aistudio/file_000000002a6082439e9b9100ba616d28_eb2b9d33.png",
+      "sha256": "eb2b9d333c29babf67bc4ede3bcf6270eb88ab147d729bfcacf939e668ecd7f4",
+      "governanceBoundary": "PUBLIC_SAFE"
+    },
+    {
+      "id": "cai-pippi-fictional-badge",
+      "path": "/assets/aistudio/file_00000000c41881f4b5445ff71d6e3781_c5441b43.png",
+      "sha256": "c5441b4384201541cb09603779f2c10ccac8684d2c75fa7248051daf939735d7",
+      "governanceBoundary": "FICTIONAL_MISSION_ONLY"
+    },
+    {
+      "id": "cai-pippi-20s-video",
+      "path": "/assets/aistudio/AgentRunner_Find_Pippi_20s_1__c0b0dd26.mp4",
+      "sha256": "c0b0dd26ce3d7c8b8e73d10c4208733c180f482954e9f7529f6112e88cb10154",
+      "governanceBoundary": "FICTIONAL_MISSION_ONLY"
+    },
+    {
+      "id": "cai-hub-profile-spec",
+      "path": "/assets/aistudio/file_000000006b4881f4a7a31b48337995ee_b26e4995.png",
+      "sha256": "b26e49958f89931ac3223a37da10f5c49d5c2c3982b69979c360e743819ce803",
+      "governanceBoundary": "HOLD_BRAND_REFERENCE"
+    },
+    {
+      "id": "cai-hub-analytics-spec",
+      "path": "/assets/aistudio/file_000000006e848210878b47dd20f5e844_b2c2a436.png",
+      "sha256": "b2c2a4361cfd93be93b4fd088a702a7b43e4f8c711c36c25f1c08f45d744ac57",
+      "governanceBoundary": "HOLD_BRAND_REFERENCE"
+    },
+    {
+      "id": "cai-dobbie-card-ref",
+      "path": "/assets/aistudio/Screenshot_20261128_173100_d9a9c224.jpg",
+      "sha256": "d9a9c22420bedbb1270ce3f6979674e27fc79bd6bedbd199a3b3df435114dbf8",
+      "governanceBoundary": "HOLD_BRAND_REFERENCE"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Compass,
   Target,
@@ -9,12 +9,14 @@ import {
   Share2,
   ShieldCheck,
   Sliders,
+  Layers,
+  Rocket,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   AccessibilityPreferences,
   AgentRunnerProfile,
   BenchmarkSnapshot,
-  ChatMessage,
   CheckpointSnapshot,
   EvidenceRecord,
   ImprovementCandidate,
@@ -64,13 +66,19 @@ import { TrustQualityReview } from './components/TrustQualityReview';
 import { CheckpointManager } from './components/CheckpointManager';
 import { RuntimeStatus } from './components/RuntimeStatus';
 import { RunnerAvatarSvg } from './components/RunnerAvatarSvg';
+import { BrandOSCenter } from './components/BrandOSCenter';
+import { PippiStarshipMapsQuest } from './components/PippiStarshipMapsQuest';
+import { LicensedBadgesShowcase } from './components/LicensedBadgesShowcase';
+import { useLiveChatSocket } from './hooks/useLiveChatSocket';
 
 type MobilePrimaryTab = 'UNIVERSE' | 'MISSIONEN' | 'CHAT' | 'RANKING' | 'MEIN_AGENT';
 type WorkspacePanel =
   | MobilePrimaryTab
+  | 'STARSHIP_MAPS'
   | 'PROMPT_ARENA'
   | 'SOCIAL_PRIVACY'
-  | 'TRUST_CHECKPOINTS';
+  | 'TRUST_CHECKPOINTS'
+  | 'BRAND_OS';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<WorkspacePanel>('UNIVERSE');
@@ -84,7 +92,6 @@ export function App() {
   const [selectedMissionId, setSelectedMissionId] = useState<string>('digital-trace-001');
 
   const [evidence, setEvidence] = useState<EvidenceRecord[]>([]);
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(INITIAL_CHAT_MESSAGES);
   const [promptDrafts, setPromptDrafts] = useState<PromptDraft[]>(INITIAL_PROMPT_DRAFTS);
 
   const [currentStage, setCurrentStage] = useState<LangGraphStage>('MISSION_SELECTION');
@@ -99,6 +106,35 @@ export function App() {
     highContrast: false,
     textOnlyMap: false,
   });
+
+  const [pippiFound, setPippiFound] = useState<boolean>(false);
+  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState<boolean>(false);
+  const [mapsApiKey, setMapsApiKey] = useState<string>(
+    () => (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined) || ''
+  );
+
+  useEffect(() => {
+    const onQuota = () => setMapsQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', onQuota);
+    return () => window.removeEventListener('gmp-quota-exceeded', onQuota);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/maps/config')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { apiKey?: string } | null) => {
+        if (!cancelled && data?.apiKey) {
+          setMapsApiKey(data.apiKey);
+        }
+      })
+      .catch(() => {
+        // Fallback relies on Vite env if present
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const [notifications, setNotifications] = useState<
     Array<{ id: string; text: string; timestamp: string; read: boolean }>
@@ -126,6 +162,21 @@ export function App() {
       ...prev.slice(0, 24),
     ]);
   };
+
+  const {
+    connectionState: liveChatState,
+    messages: chatMessages,
+    participants: liveChatParticipants,
+    sendLiveMessage,
+    reportLiveMessage,
+    changeLiveChannel,
+  } = useLiveChatSocket({
+    runnerId: profile.runnerId,
+    pseudonym: profile.pseudonym,
+    sector: profile.currentSector,
+    fallbackMessages: INITIAL_CHAT_MESSAGES,
+    onServerError: (reason) => pushNotification(`Live-Chat: ${reason}`),
+  });
 
   const handleSelectSector = (sector: SectorId) => {
     setSelectedSector(sector);
@@ -210,6 +261,35 @@ export function App() {
       ...prev,
     ]);
     pushNotification('Mission 001 – Digitale Spur lokal abgeschlossen (0 reale Punkte).');
+  };
+
+  const handleDiscoverPippi = async () => {
+    if (!pippiFound) {
+      setPippiFound(true);
+      const nowIso = new Date().toISOString();
+      const hash = await computeSha256Hex(`pippi-cloaked-discovery|${profile.runnerId}|${nowIso}`);
+      setEvidence((prev) => [
+        {
+          id: `ev-pippi-found-${Date.now()}`,
+          missionId: 'digital-trace-001',
+          runnerId: profile.runnerId,
+          ownerId: profile.ownerId,
+          kind: 'LOCAL_SIMULATION',
+          pointsAwarded: 0,
+          verified: false,
+          status: 'DEMO_ONLY',
+          hashSha256: hash,
+          createdAt: nowIso,
+          notes:
+            'Getarntes Pippi-Avatar-Bild im Universe-Spielfeld entdeckt (Fiktive Spielmission) -> Live Maps & Schlawiner-Promo freigeschaltet.',
+        },
+        ...prev,
+      ]);
+      pushNotification(
+        'Verstecktes Pippi-Bild gefunden! Hinweise, Live Maps (1 Lj Raumschiff-Badge) & Code "Schlawiner" freigeschaltet.'
+      );
+    }
+    setActiveTab('STARSHIP_MAPS');
   };
 
   const handleExecuteSimulatedRun = async () => {
@@ -395,7 +475,21 @@ export function App() {
     .join(' ');
 
   return (
-    <div className={rootClasses}>
+    <div className={`${rootClasses} relative overflow-x-hidden`}>
+      {/* Subtle Authentic CAPITAL-AI Nebula Atmospheric Backdrop */}
+      {!a11y.highContrast && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 opacity-15"
+        >
+          <img
+            src="/assets/aistudio/file_00000000f39c81f4887c499d2b487dc0_e426dc1d.png"
+            alt=""
+            className="h-full w-full object-cover"
+          />
+        </div>
+      )}
+
       {/* Skip to content link for keyboard/screenreader */}
       <a
         href="#main-game-stage"
@@ -403,6 +497,31 @@ export function App() {
       >
         Zum Spielfeld springen
       </a>
+
+      {/* Mandatory Google Maps Demo-Key Quota Exceeded Banner */}
+      {mapsQuotaExceeded && (
+        <div
+          role="alert"
+          className="sticky top-0 z-50 border-b border-amber-400/50 bg-amber-950/95 px-4 py-2.5 text-xs text-amber-100 backdrop-blur-md"
+        >
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+              <span>
+                <strong>Google Maps Demo-Schlüssel Kontingent erschöpft:</strong> Das tägliche Demo-Kontingent wurde erreicht.
+              </span>
+            </div>
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-amber-300 underline hover:text-amber-200"
+            >
+              Details & eigene API-Schlüssel einrichten
+            </a>
+          </div>
+        </div>
+      )}
 
       {/* Permanent Compact Live HUD */}
       <AgentRunnerHUD
@@ -429,10 +548,16 @@ export function App() {
             {[
               { id: 'UNIVERSE', label: 'Universe', icon: Compass },
               { id: 'MISSIONEN', label: 'Missionen', icon: Target },
+              {
+                id: 'STARSHIP_MAPS',
+                label: pippiFound ? 'Sternenpost & Maps ★' : 'Sternenpost & Maps',
+                icon: Rocket,
+              },
               { id: 'PROMPT_ARENA', label: 'Prompt Arena', icon: Sparkles },
               { id: 'SOCIAL_PRIVACY', label: 'Social & Privacy', icon: Share2 },
               { id: 'RANKING', label: 'Ranking & Evidence', icon: Trophy },
               { id: 'TRUST_CHECKPOINTS', label: 'Trust · Quality · Tests', icon: ShieldCheck },
+              { id: 'BRAND_OS', label: 'Brand OS', icon: Layers },
               { id: 'MEIN_AGENT', label: 'Mein Agent (Genesis)', icon: User },
             ].map((item) => {
               const Icon = item.icon;
@@ -485,7 +610,7 @@ export function App() {
       </nav>
 
       {/* Main Content Container */}
-      <main id="main-game-stage" className="mx-auto max-w-[1440px] px-3 py-4 sm:px-6 sm:py-6 space-y-6">
+      <main id="main-game-stage" className="relative z-10 mx-auto max-w-[1440px] px-3 py-4 sm:px-6 sm:py-6 space-y-6">
         {/* Runtime / Accessibility Drawer */}
         {runtimeModalOpen && (
           <RuntimeStatus
@@ -499,12 +624,17 @@ export function App() {
           />
         )}
 
-        {/* Mobile Quick Utility Strip (Prompt Arena / Social / Trust access without overcrowding bottom tabs) */}
+        {/* Mobile Quick Utility Strip (Starship Maps / Prompt Arena / Social / Trust / Brand OS) */}
         <div className="flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
           {[
+            {
+              id: 'STARSHIP_MAPS',
+              label: pippiFound ? 'Sternenpost & Maps ★' : 'Sternenpost & Maps',
+            },
             { id: 'PROMPT_ARENA', label: 'Prompt Arena' },
             { id: 'SOCIAL_PRIVACY', label: 'Social & Privacy' },
             { id: 'TRUST_CHECKPOINTS', label: 'Trust · Checkpoints · Tests' },
+            { id: 'BRAND_OS', label: 'Brand OS' },
           ].map((sec) => (
             <button
               key={sec.id}
@@ -523,42 +653,49 @@ export function App() {
 
         {/* View: UNIVERSE (Desktop 3-Column: Left Missions, Center Galaxy Map, Right AgentRunner & Evidence) */}
         {activeTab === 'UNIVERSE' && (
-          <div className="grid gap-5 lg:grid-cols-12 items-start">
-            {/* Left Column: Mission Navigation */}
-            <div className="lg:col-span-3 order-2 lg:order-1">
-              <MissionExplorer
-                missions={missions}
-                selectedMissionId={selectedMissionId}
-                selectedSectorFilter={sectorFilter}
-                onSectorFilterChange={setSectorFilter}
-                onSelectMission={(id) => setSelectedMissionId(id)}
-              />
-            </div>
-
-            {/* Center Column: Galaxy Map + Selected Mission Detail */}
-            <div className="lg:col-span-6 order-1 lg:order-2 space-y-5">
-              <UniverseGameField
-                selectedSector={selectedSector}
-                onSelectSector={handleSelectSector}
-                missions={missions}
-                evidence={evidence}
-                currentStage={currentStage}
-                a11y={a11y}
-                onOpenMission={(id) => {
-                  setSelectedMissionId(id);
-                }}
-                onOpenGenesis={() => setActiveTab('MEIN_AGENT')}
-              />
-
-              {activeMission && (
-                <MissionDetail
-                  mission={activeMission}
-                  runtimeMode={runtime.mode}
-                  onTransitionState={handleTransitionMissionState}
-                  onSolveDigitalTrace={handleSolveDigitalTrace}
+          <div className="space-y-5">
+            <div className="grid gap-5 lg:grid-cols-12 items-start">
+              {/* Left Column: Mission Navigation */}
+              <div className="lg:col-span-3 order-2 lg:order-1">
+                <MissionExplorer
+                  missions={missions}
+                  selectedMissionId={selectedMissionId}
+                  selectedSectorFilter={sectorFilter}
+                  onSectorFilterChange={setSectorFilter}
+                  onSelectMission={(id) => setSelectedMissionId(id)}
                 />
-              )}
-            </div>
+              </div>
+
+              {/* Center Column: Galaxy Map + Selected Mission Detail */}
+              <div className="lg:col-span-6 order-1 lg:order-2 space-y-5">
+                <UniverseGameField
+                  selectedSector={selectedSector}
+                  onSelectSector={handleSelectSector}
+                  missions={missions}
+                  evidence={evidence}
+                  currentStage={currentStage}
+                  a11y={a11y}
+                  pippiFound={pippiFound}
+                  onDiscoverPippi={handleDiscoverPippi}
+                  onOpenStarshipQuest={() => setActiveTab('STARSHIP_MAPS')}
+                  onToggleListView={(isListView) =>
+                    setA11y((prev) => ({ ...prev, textOnlyMap: isListView }))
+                  }
+                  onOpenMission={(id) => {
+                    setSelectedMissionId(id);
+                  }}
+                  onOpenGenesis={() => setActiveTab('MEIN_AGENT')}
+                />
+
+                {activeMission && (
+                  <MissionDetail
+                    mission={activeMission}
+                    runtimeMode={runtime.mode}
+                    onTransitionState={handleTransitionMissionState}
+                    onSolveDigitalTrace={handleSolveDigitalTrace}
+                  />
+                )}
+              </div>
 
             {/* Right Column: AgentRunner & Evidence Panel + Optional Chat */}
             <div className="lg:col-span-3 order-3 space-y-5">
@@ -605,12 +742,11 @@ export function App() {
                   messages={chatMessages}
                   activeMission={activeMission}
                   runtimeMode={runtime.mode}
-                  onSendMessage={(m) => setChatMessages((prev) => [...prev, m])}
-                  onReportMessage={(id) =>
-                    setChatMessages((prev) =>
-                      prev.map((m) => (m.id === id ? { ...m, reported: true } : m))
-                    )
-                  }
+                  connectionState={liveChatState}
+                  liveParticipants={liveChatParticipants}
+                  onSendMessage={sendLiveMessage}
+                  onChangeChannel={changeLiveChannel}
+                  onReportMessage={reportLiveMessage}
                   onMuteRunner={(rid) =>
                     pushNotification(`Runner ${rid} lokal stummgeschaltet.`)
                   }
@@ -619,6 +755,24 @@ export function App() {
               )}
             </div>
           </div>
+
+          <LicensedBadgesShowcase
+            activeSector={selectedSector}
+            onSelectSector={(sector) => handleSelectSector(sector)}
+          />
+        </div>
+        )}
+
+        {/* View: STARSHIP_MAPS (Hidden Pippi Quest + Live Google Maps + 1 Light-Year Physics + Schlawiner Promo) */}
+        {activeTab === 'STARSHIP_MAPS' && (
+          <PippiStarshipMapsQuest
+            pippiFound={pippiFound}
+            mapsApiKey={mapsApiKey}
+            mapsQuotaExceeded={mapsQuotaExceeded}
+            runnerName={profile.pseudonym}
+            onFocusUniverseSearch={() => setActiveTab('UNIVERSE')}
+            onNotify={pushNotification}
+          />
         )}
 
         {/* View: MISSIONEN */}
@@ -663,12 +817,11 @@ export function App() {
                 messages={chatMessages}
                 activeMission={activeMission}
                 runtimeMode={runtime.mode}
-                onSendMessage={(m) => setChatMessages((prev) => [...prev, m])}
-                onReportMessage={(id) =>
-                  setChatMessages((prev) =>
-                    prev.map((m) => (m.id === id ? { ...m, reported: true } : m))
-                  )
-                }
+                connectionState={liveChatState}
+                liveParticipants={liveChatParticipants}
+                onSendMessage={sendLiveMessage}
+                onChangeChannel={changeLiveChannel}
+                onReportMessage={reportLiveMessage}
                 onMuteRunner={(rid) => pushNotification(`Runner ${rid} lokal stummgeschaltet.`)}
                 onNotify={pushNotification}
               />
@@ -765,6 +918,11 @@ export function App() {
           </div>
         )}
 
+        {/* View: BRAND OS */}
+        {activeTab === 'BRAND_OS' && (
+          <BrandOSCenter profile={profile} onNotify={pushNotification} />
+        )}
+
         {/* Optional Desktop Side/Drawer Chat when toggled from non-Universe tabs */}
         {desktopChatOpen && activeTab !== 'UNIVERSE' && activeTab !== 'CHAT' && (
           <div className="hidden lg:block">
@@ -773,12 +931,11 @@ export function App() {
               messages={chatMessages}
               activeMission={activeMission}
               runtimeMode={runtime.mode}
-              onSendMessage={(m) => setChatMessages((prev) => [...prev, m])}
-              onReportMessage={(id) =>
-                setChatMessages((prev) =>
-                  prev.map((m) => (m.id === id ? { ...m, reported: true } : m))
-                )
-              }
+              connectionState={liveChatState}
+              liveParticipants={liveChatParticipants}
+              onSendMessage={sendLiveMessage}
+              onChangeChannel={changeLiveChannel}
+              onReportMessage={reportLiveMessage}
               onMuteRunner={(rid) => pushNotification(`Runner ${rid} lokal stummgeschaltet.`)}
               onNotify={pushNotification}
             />

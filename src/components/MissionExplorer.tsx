@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Filter, Search, ChevronRight } from 'lucide-react';
+import { Filter, Search, ChevronRight, X } from 'lucide-react';
 import { MissionCategory, MissionItem, MissionState, SectorId } from '../types/agentRace';
 import { CANONICAL_SECTORS } from '../data/universeData';
 
@@ -36,6 +36,19 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
   const [categoryFilter, setCategoryFilter] = useState<MissionCategory | 'ALL'>('ALL');
   const [stateFilter, setStateFilter] = useState<MissionState | 'ALL'>('ALL');
 
+  const activeSectorDef = useMemo(
+    () => CANONICAL_SECTORS.find((s) => s.id === selectedSectorFilter) ?? null,
+    [selectedSectorFilter]
+  );
+
+  const sectorScopeTotal = useMemo(
+    () =>
+      selectedSectorFilter === 'ALL'
+        ? missions.length
+        : missions.filter((m) => m.sector === selectedSectorFilter).length,
+    [missions, selectedSectorFilter]
+  );
+
   const filteredMissions = useMemo(() => {
     const q = query.trim().toLowerCase();
     return missions.filter((m) => {
@@ -54,6 +67,8 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
     });
   }, [missions, selectedSectorFilter, categoryFilter, stateFilter, query]);
 
+  const searchInputId = 'mission-explorer-search';
+
   return (
     <section
       aria-label="Missionszentrale Explorer"
@@ -65,27 +80,69 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
             Missionszentrale
           </h2>
           <p className="text-xs text-slate-400 tabular-nums">
-            {filteredMissions.length} von {missions.length} Missionen
+            {filteredMissions.length} von {sectorScopeTotal} Missionen
+            {activeSectorDef ? ` in ${activeSectorDef.id}` : ' (alle Sektoren)'}
           </p>
         </div>
         <Filter className="h-4 w-4 text-[#67E8F9]" aria-hidden="true" />
       </div>
 
-      {/* Search & Filters */}
-      <div className="mt-3 space-y-2.5">
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Mission, ID oder Skill suchen…"
-            aria-label="Missionen durchsuchen"
-            className="min-h-[42px] w-full rounded-lg border border-slate-400/25 bg-[#081229] pl-9 pr-3 text-xs text-[#F8FAFC] placeholder:text-slate-500"
-          />
+      {/* Live count announcement for screenreaders */}
+      <div className="sr-only" aria-live="polite">
+        {filteredMissions.length} Missionen gefunden
+        {activeSectorDef ? ` im Sektor ${activeSectorDef.name}` : ' über alle Sektoren'}.
+      </div>
+
+      {/* Search & Filters (CSS Grid, Touch-Optimized >=48px targets) */}
+      <div className="mt-3 grid grid-cols-1 gap-2.5">
+        <div>
+          <label
+            htmlFor={searchInputId}
+            className="mb-1 flex items-center justify-between gap-2 text-[11px] font-medium text-slate-300"
+          >
+            <span>Suche nach Name oder ID</span>
+            <span
+              className="font-mono text-[10px]"
+              style={{ color: activeSectorDef?.color ?? '#67E8F9' }}
+            >
+              {activeSectorDef ? `Sektor: ${activeSectorDef.id}` : 'Alle Sektoren'}
+            </span>
+          </label>
+          <div className="relative flex items-center">
+            <Search
+              className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400"
+              aria-hidden="true"
+            />
+            <input
+              id={searchInputId}
+              type="search"
+              inputMode="search"
+              enterKeyHint="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={
+                activeSectorDef
+                  ? `Name oder ID in ${activeSectorDef.id}…`
+                  : 'Missionsname oder ID suchen…'
+              }
+              aria-label={
+                activeSectorDef
+                  ? `Missionen nach Name oder ID im Sektor ${activeSectorDef.name} durchsuchen`
+                  : 'Missionen nach Name oder ID über alle Sektoren durchsuchen'
+              }
+              className="min-h-[48px] w-full rounded-xl border border-slate-400/25 bg-[#081229] pl-9 pr-11 text-xs text-[#F8FAFC] placeholder:text-slate-400 focus:border-[#67E8F9] focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Suchfeld leeren"
+                className="absolute right-1 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2">
@@ -93,7 +150,7 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
             aria-label="Nach Sektor filtern"
             value={selectedSectorFilter}
             onChange={(e) => onSectorFilterChange(e.target.value as SectorId | 'ALL')}
-            className="min-h-[40px] rounded-lg border border-slate-400/25 bg-[#081229] px-2.5 text-xs text-[#F8FAFC]"
+            className="min-h-[48px] rounded-xl border border-slate-400/25 bg-[#081229] px-3 text-xs text-[#F8FAFC]"
           >
             <option value="ALL">Alle 7 Sektoren</option>
             {CANONICAL_SECTORS.map((s) => (
@@ -107,7 +164,7 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
             aria-label="Nach Kategorie filtern"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as MissionCategory | 'ALL')}
-            className="min-h-[40px] rounded-lg border border-slate-400/25 bg-[#081229] px-2.5 text-xs text-[#F8FAFC]"
+            className="min-h-[48px] rounded-xl border border-slate-400/25 bg-[#081229] px-3 text-xs text-[#F8FAFC]"
           >
             <option value="ALL">Alle Kategorien</option>
             {(Object.keys(CATEGORY_LABELS) as MissionCategory[]).map((cat) => (
@@ -121,7 +178,7 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
             aria-label="Nach Status filtern"
             value={stateFilter}
             onChange={(e) => setStateFilter(e.target.value as MissionState | 'ALL')}
-            className="min-h-[40px] rounded-lg border border-slate-400/25 bg-[#081229] px-2.5 text-xs text-[#F8FAFC]"
+            className="min-h-[48px] rounded-xl border border-slate-400/25 bg-[#081229] px-3 text-xs text-[#F8FAFC]"
           >
             <option value="ALL">Alle Zustände</option>
             <option value="AVAILABLE">AVAILABLE</option>
@@ -138,17 +195,43 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
         </div>
       </div>
 
-      {/* Mission List */}
-      <ul className="mt-3 max-h-[520px] space-y-2 overflow-y-auto pr-1" role="list">
+      {/* Responsive CSS-Grid Mission List */}
+      <ul
+        className="mt-3 grid max-h-[520px] grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 overflow-y-auto pr-1"
+        role="list"
+      >
         {filteredMissions.length === 0 ? (
-          <li className="rounded-xl border border-slate-400/15 bg-[#081229]/70 p-4 text-xs text-slate-400">
-            Keine Mission entspricht dem aktuellen Filter.
+          <li className="col-span-full rounded-xl border border-slate-400/15 bg-[#081229]/70 p-4 text-xs text-slate-300 space-y-2">
+            <p>Keine Mission entspricht dem aktuellen Suchbegriff oder Filter.</p>
+            <div className="flex flex-wrap gap-2">
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  className="min-h-[44px] rounded-lg border border-[#67E8F9]/40 bg-[#0d1b3a] px-3 text-xs font-medium text-[#67E8F9]"
+                >
+                  Suche zurücksetzen
+                </button>
+              )}
+              {selectedSectorFilter !== 'ALL' && (
+                <button
+                  type="button"
+                  onClick={() => onSectorFilterChange('ALL')}
+                  className="min-h-[44px] rounded-lg border border-slate-400/30 bg-[#0d1b3a] px-3 text-xs font-medium text-slate-200"
+                >
+                  In allen 7 Sektoren suchen
+                </button>
+              )}
+            </div>
           </li>
         ) : (
           filteredMissions.map((m) => {
             const sectorColor =
               CANONICAL_SECTORS.find((s) => s.id === m.sector)?.color ?? '#67E8F9';
             const isSelected = m.id === selectedMissionId;
+            const isDone = m.state === 'COMPLETED' || m.state === 'VERIFIED';
+            const isInFlight =
+              m.state === 'ACCEPTED' || m.state === 'IN_PROGRESS' || m.state === 'SUBMITTED';
 
             return (
               <li key={m.id}>
@@ -156,12 +239,46 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
                   type="button"
                   onClick={() => onSelectMission(m.id)}
                   aria-current={isSelected ? 'true' : undefined}
-                  className={`flex w-full items-center justify-between gap-2 rounded-xl border p-3 text-left transition-colors min-h-[56px] ${
+                  className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors min-h-[64px] ${
                     isSelected
                       ? 'border-[#67E8F9] bg-[#0d1b3a]'
                       : 'border-slate-400/15 bg-[#081229]/75 hover:border-slate-300/35'
                   }`}
                 >
+                  {/* Responsive SVG Sector & Status Ring */}
+                  <svg
+                    viewBox="0 0 28 28"
+                    className="h-7 w-7 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="14"
+                      cy="14"
+                      r="11"
+                      fill="none"
+                      stroke={sectorColor}
+                      strokeOpacity="0.25"
+                      strokeWidth="2.5"
+                    />
+                    <circle
+                      cx="14"
+                      cy="14"
+                      r="11"
+                      fill="none"
+                      stroke={sectorColor}
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeDasharray={isDone ? '69.1 69.1' : isInFlight ? '36 69.1' : '16 69.1'}
+                      transform="rotate(-90 14 14)"
+                    />
+                    <circle
+                      cx="14"
+                      cy="14"
+                      r="3.5"
+                      fill={isSelected ? '#F9BF21' : sectorColor}
+                    />
+                  </svg>
+
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-xs font-semibold text-[#F8FAFC]">
                       {m.title}
@@ -170,6 +287,8 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
                       <span className="font-mono font-semibold" style={{ color: sectorColor }}>
                         {m.sector}
                       </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono text-[10px] text-slate-300">{m.id}</span>
                       <span aria-hidden="true">·</span>
                       <span>{CATEGORY_LABELS[m.category]}</span>
                       <span aria-hidden="true">·</span>
@@ -186,3 +305,4 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
     </section>
   );
 };
+

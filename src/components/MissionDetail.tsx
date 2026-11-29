@@ -108,12 +108,24 @@ export const MissionDetail: React.FC<MissionDetailProps> = ({
       {/* Canonical Startmission digital-trace-001 Interactive Puzzle */}
       {mission.id === 'digital-trace-001' && (
         <div className="mt-4 rounded-xl border border-[#67E8F9]/35 bg-[#081229] p-4">
-          <h3 className="font-display text-sm font-bold text-[#67E8F9]">
-            Interaktive Rätselansicht – Signal-Triangulation
-          </h3>
-          <p className="mt-1 text-xs text-slate-300">
-            Hinweis: Fiktive Spielmission – keine reale Vermisstenmeldung. Vergibt lokal keine realen Punkte.
-          </p>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <img
+              src="/assets/aistudio/file_00000000c41881f4b5445ff71d6e3781_c5441b43.png"
+              alt="Universe 7 Fiktive Spielmission Emblem"
+              className="h-24 w-24 shrink-0 rounded-full border border-[#67E8F9]/40 object-cover"
+            />
+            <div>
+              <h3 className="font-display text-sm font-bold text-[#67E8F9]">
+                Interaktive Rätselansicht – Signal-Triangulation
+              </h3>
+              <p className="mt-1 text-xs text-slate-300">
+                Hinweis: Fiktive Spielmission – keine reale Vermisstenmeldung. Vergibt lokal keine realen Punkte.
+              </p>
+              <p className="mt-1 text-[11px] text-[#F9A8D4]">
+                Bonus-Spur: Ein weiteres getarntes Pippi-Signal ist im äußeren Deep-Space-Quadranten unten rechts auf der Universe-7-Karte verborgen.
+              </p>
+            </div>
+          </div>
 
           <div className="mt-3 space-y-2">
             {mission.hints?.map((hint, idx) => {

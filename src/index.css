@@ -75,6 +75,17 @@
   }
 }
 
+@keyframes u7SectorLoadPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.24;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.56;
+  }
+}
+
 .u7-orbit-spin {
   animation: u7OrbitSpin 48s linear infinite;
   will-change: transform;
@@ -83,6 +94,16 @@
 .u7-signal-flow {
   stroke-dasharray: 8 8;
   animation: u7SignalDash 2.6s linear infinite;
+}
+
+.u7-sector-pulse-moderate {
+  animation: u7SectorLoadPulse 3.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.u7-sector-pulse-high {
+  animation: u7SectorLoadPulse 1.9s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 .u7-glass {
@@ -134,4 +155,33 @@
 /* Safe area padding for mobile bottom bar & notch */
 .pb-safe {
   padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+}
+
+/* Canonical 7Universe Branding Kit Spectrum Bar */
+.u7-spectrum-bar {
+  background: linear-gradient(
+    90deg,
+    #4ADE80 0%,
+    #60A5FA 16.6%,
+    #F87171 33.3%,
+    #F9A8D4 50%,
+    #F9BF21 66.6%,
+    #B794F4 83.3%,
+    #67E8F9 100%
+  );
+}
+
+/* Camouflaged Pippi Discovery Target (almost invisible until hovered/focused) */
+.u7-pippi-cloaked {
+  opacity: 0.025;
+  filter: saturate(0.25) brightness(0.75);
+  transition: opacity 280ms ease, filter 280ms ease, transform 280ms ease, box-shadow 280ms ease;
+}
+
+.u7-pippi-cloaked:hover,
+.u7-pippi-cloaked:focus-visible {
+  opacity: 0.88;
+  filter: saturate(1) brightness(1);
+  transform: scale(1.12);
+  box-shadow: 0 0 20px rgba(103, 232, 249, 0.55), 0 0 36px rgba(249, 191, 33, 0.35);
 }

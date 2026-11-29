@@ -90,7 +90,23 @@ export const TrustQualityReview: React.FC<TrustQualityReviewProps> = ({
         </div>
       </div>
 
-      {/* Independent TRUST (0-100) and QUALITY (0-100) Evaluation Cards */}
+      {/* EIF Visual Anchor + Independent TRUST (0-100) and QUALITY (0-100) Evaluation Cards */}
+      <div className="rounded-xl border border-slate-400/20 bg-[#081229] p-3 flex flex-col sm:flex-row items-center gap-4">
+        <img
+          src="/assets/aistudio/file_00000000112881f4b691c42b6bb05669_1f6aebd1.png"
+          alt="CAPITAL-AI EIF Enterprise Intelligence Framework — Govern, Build, Grow, Verify"
+          className="h-28 w-44 shrink-0 rounded-lg border border-slate-400/20 object-cover"
+        />
+        <div className="space-y-1">
+          <div className="font-display text-sm font-bold text-[#F9BF21]">
+            CAPITAL-AI EIF · Enterprise Intelligence Framework
+          </div>
+          <p className="text-slate-300 leading-relaxed">
+            Verbindendes Steuerungsmodell für <span className="text-[#67E8F9] font-medium">GOVERN · BUILD · GROW · VERIFY</span> über alle 7 Universe-Spektralbahnen hinweg.
+          </p>
+        </div>
+      </div>
+
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border border-[#F87171]/35 bg-[#081229] p-4 space-y-2.5">
           <div className="flex items-center justify-between border-b border-slate-400/15 pb-2">
@@ -142,10 +158,22 @@ export const TrustQualityReview: React.FC<TrustQualityReviewProps> = ({
       </div>
 
       {/* 3-Run VFD Improvement Candidates & SHA Rollback */}
-      <div className="rounded-xl border border-slate-400/20 bg-[#081229] p-3.5 space-y-2.5">
-        <div className="flex items-center gap-2 font-semibold text-[#F8FAFC]">
-          <GitBranch className="h-4 w-4 text-[#B794F4]" aria-hidden="true" />
-          <span>VFD Improvement Loop Kandidaten (Auslösung alle 3 gültigen Läufe)</span>
+      <div className="rounded-xl border border-slate-400/20 bg-[#081229] p-3.5 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-400/15 pb-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 font-semibold text-[#F8FAFC]">
+              <GitBranch className="h-4 w-4 text-[#B794F4]" aria-hidden="true" />
+              <span>VFD Improvement Loop Kandidaten (RACE3 · Auslösung alle 3 gültigen Läufe)</span>
+            </div>
+            <p className="text-[11px] text-slate-400">
+              Stagnationserkennung + Benchmark-GAP mit SHA-256 Rollback-Schutz unter <code className="text-[#67E8F9]">HOLD_REVIEW_REQUIRED</code>.
+            </p>
+          </div>
+          <img
+            src="/assets/aistudio/file_000000002a6082439e9b9100ba616d28_eb2b9d33.png"
+            alt="CAPITAL-AI RACE3 #Agentrunner Emblem"
+            className="h-14 w-14 shrink-0 rounded-lg border border-[#F9BF21]/40 object-cover"
+          />
         </div>
         {improvementCandidates.length === 0 ? (
           <p className="text-slate-400">

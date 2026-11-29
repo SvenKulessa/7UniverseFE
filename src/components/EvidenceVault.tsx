@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ShieldCheck, Lock, AlertCircle, Image as ImageIcon } from 'lucide-react';
 import { EvidenceRecord, TechnicalRewardType } from '../types/agentRace';
 import { validateRewardClaim } from '../engine/gameSecurity';
-import { VIE_ASSET_REGISTRY } from '../data/universeData';
+import { CONSOLIDATED_VIE_RECORDS } from '../data/brandOSData';
 
 interface EvidenceVaultProps {
   evidence: EvidenceRecord[];
@@ -47,17 +47,17 @@ export const EvidenceVault: React.FC<EvidenceVaultProps> = ({ evidence, onNotify
           className="flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#67E8F9]/35 bg-[#081229] px-3 text-[11px] font-medium text-[#67E8F9]"
         >
           <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{showVieRegistry ? 'Regeln zeigen' : `VIE-Assets (${VIE_ASSET_REGISTRY.length})`}</span>
+          <span>{showVieRegistry ? 'Regeln zeigen' : `VIE-Assets (${CONSOLIDATED_VIE_RECORDS.length})`}</span>
         </button>
       </div>
 
       {showVieRegistry ? (
         <div className="space-y-2.5">
           <div className="text-[11px] text-slate-300">
-            Jedes VIE-Asset dokumentiert Asset-ID, Branding-Version, Herkunft, Lizenzstatus, Prompt, Format, SHA-256, Freigabestatus und Verwendungszweck:
+            Jedes VIE-Asset dokumentiert Asset-ID, Branding-Version, Herkunft, Lizenzstatus, SHA-256, Freigabestatus und Verwendungszweck:
           </div>
           <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
-            {VIE_ASSET_REGISTRY.map((asset) => (
+            {CONSOLIDATED_VIE_RECORDS.map((asset) => (
               <li
                 key={asset.assetId}
                 className="rounded-xl border border-slate-400/20 bg-[#081229]/90 p-3 space-y-1"

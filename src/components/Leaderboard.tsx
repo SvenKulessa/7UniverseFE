@@ -49,14 +49,21 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
       aria-label="Rankings und AMVI"
       className="u7-panel rounded-2xl border border-slate-400/20 bg-[#0a1633]/90 p-4 sm:p-5 space-y-4"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-400/15 pb-3">
-        <div>
-          <h2 className="font-display text-lg font-bold text-[#F8FAFC]">
-            Rankings & Agent Market Value Index (AMVI)
-          </h2>
-          <p className="text-xs text-slate-300">
-            AMVI ist ein nicht-monetärer Index, kein finanzieller Marktwert. Technik- und Marketingpunkte sind strikt getrennt.
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/15 pb-3">
+        <div className="flex items-center gap-3">
+          <img
+            src="/assets/aistudio/analytics-universe-orbit_e691753f.webp"
+            alt="Analytics Universe Orbit 7-Sektoren-Telemetrie"
+            className="h-14 w-20 shrink-0 rounded-lg border border-slate-400/25 object-cover"
+          />
+          <div>
+            <h2 className="font-display text-lg font-bold text-[#F8FAFC]">
+              Rankings & Agent Market Value Index (AMVI)
+            </h2>
+            <p className="text-xs text-slate-300">
+              AMVI ist ein nicht-monetärer Index, kein finanzieller Marktwert. Technik- und Marketingpunkte sind strikt getrennt.
+            </p>
+          </div>
         </div>
         <span className="font-mono text-xs text-[#F9BF21]">
           {runtimeMode === 'VERIFIED_LIVE' ? 'VERIFIED_EVIDENCE' : 'NOT_PROVEN (LOKAL)'}

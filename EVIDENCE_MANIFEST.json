@@ -1,23 +1,102 @@
 {
-  "manifestVersion": "1.1",
+  "manifestVersion": "2.0",
+  "contract": "CAPITAL_AI_UNIVERSE_BRAND_OS@1",
   "application": "AGENTRUNNER – UNIVERSE 7",
   "attribution": "CAPITAL-AI · GAME COCKPIT",
   "productStatus": "PRIVATE_DEMO_ONLY",
   "publicationHold": true,
   "additionalBudgetEur": 0,
-  "vieAssets": [
+  "authenticUploadedAssets": [
     {
-      "assetId": "vie-u7-nebula-deep-01",
-      "path": "/src/assets/images/u7_galactic_nebula_deep_1795893699734.jpg",
+      "assetId": "cai-logo-1024",
+      "path": "/public/assets/aistudio/capital-ai-avatar-1024x1024_ca86d9dd.png",
+      "publicUrl": "/assets/aistudio/capital-ai-avatar-1024x1024_ca86d9dd.png",
+      "sha256": "ca86d9dd1551ff1e5febf900516bcc74a016229a8d44f31ce7b7e53fc1068f8d",
+      "status": "VERIFIED",
+      "licenseStatus": "VERIFIED_ORIGINAL_BRAND_ASSET"
+    },
+    {
+      "assetId": "cai-hero-globe-zero",
+      "path": "/public/assets/aistudio/21fd3146fe4b83a22c6380f3575d019ce0d8ea65f13666fa0b9be93193da6aa0_a6e3e53c.png",
+      "publicUrl": "/assets/aistudio/21fd3146fe4b83a22c6380f3575d019ce0d8ea65f13666fa0b9be93193da6aa0_a6e3e53c.png",
+      "sha256": "a6e3e53cad39d8b2a136c068a6de94b888cadca9d3aa2829aaab9de86dfa99a7",
+      "status": "VERIFIED",
+      "licenseStatus": "VERIFIED_ORIGINAL_BRAND_ASSET"
+    },
+    {
+      "assetId": "cai-nebula-universe7",
+      "path": "/public/assets/aistudio/file_00000000f39c81f4887c499d2b487dc0_e426dc1d.png",
+      "publicUrl": "/assets/aistudio/file_00000000f39c81f4887c499d2b487dc0_e426dc1d.png",
+      "sha256": "e426dc1ddb2c91fc4713b4af1a71df8425119233d8b3c0103734ca93ec66aa0e",
+      "status": "VERIFIED",
+      "licenseStatus": "VERIFIED_ORIGINAL_BRAND_ASSET"
+    },
+    {
+      "assetId": "cai-analytics-orbit",
+      "path": "/public/assets/aistudio/analytics-universe-orbit_e691753f.webp",
+      "publicUrl": "/assets/aistudio/analytics-universe-orbit_e691753f.webp",
+      "sha256": "e691753fd5ffd8db1a9b0ad878c56f091409a55a8fcd8c06ecbe9ebef0b69c65",
+      "status": "VERIFIED",
+      "licenseStatus": "VERIFIED_ORIGINAL_BRAND_ASSET"
+    },
+    {
+      "assetId": "cai-eif-framework",
+      "path": "/public/assets/aistudio/file_00000000112881f4b691c42b6bb05669_1f6aebd1.png",
+      "publicUrl": "/assets/aistudio/file_00000000112881f4b691c42b6bb05669_1f6aebd1.png",
+      "sha256": "1f6aebd14a8e6de6f5b7a9d04b4191db5e54893285e09dbd2e0f8f859d0b34cd",
+      "status": "VERIFIED",
+      "licenseStatus": "VERIFIED_ORIGINAL_BRAND_ASSET"
+    },
+    {
+      "assetId": "cai-race3-emblem",
+      "path": "/public/assets/aistudio/file_000000002a6082439e9b9100ba616d28_eb2b9d33.png",
+      "publicUrl": "/assets/aistudio/file_000000002a6082439e9b9100ba616d28_eb2b9d33.png",
+      "sha256": "eb2b9d333c29babf67bc4ede3bcf6270eb88ab147d729bfcacf939e668ecd7f4",
+      "status": "VERIFIED",
+      "licenseStatus": "VERIFIED_ORIGINAL_BRAND_ASSET"
+    },
+    {
+      "assetId": "cai-pippi-fictional-badge",
+      "path": "/public/assets/aistudio/file_00000000c41881f4b5445ff71d6e3781_c5441b43.png",
+      "publicUrl": "/assets/aistudio/file_00000000c41881f4b5445ff71d6e3781_c5441b43.png",
+      "sha256": "c5441b4384201541cb09603779f2c10ccac8684d2c75fa7248051daf939735d7",
       "status": "HOLD",
-      "licenseStatus": "VIE_GENERATED_PREVIEW"
+      "licenseStatus": "FICTIONAL_MISSION_ONLY"
     },
     {
-      "assetId": "vie-u7-globe-zero-preview",
-      "path": "/src/assets/images/genesis_globe_zero_1795892714268.jpg",
-      "status": "NOT_PROVEN",
-      "licenseStatus": "ORIGINAL_ASSET_PLACEHOLDER"
+      "assetId": "cai-pippi-20s-video",
+      "path": "/public/assets/aistudio/AgentRunner_Find_Pippi_20s_1__c0b0dd26.mp4",
+      "publicUrl": "/assets/aistudio/AgentRunner_Find_Pippi_20s_1__c0b0dd26.mp4",
+      "sha256": "c0b0dd26ce3d7c8b8e73d10c4208733c180f482954e9f7529f6112e88cb10154",
+      "status": "HOLD",
+      "licenseStatus": "FICTIONAL_MISSION_ONLY"
     },
+    {
+      "assetId": "cai-hub-profile-spec",
+      "path": "/public/assets/aistudio/file_000000006b4881f4a7a31b48337995ee_b26e4995.png",
+      "publicUrl": "/assets/aistudio/file_000000006b4881f4a7a31b48337995ee_b26e4995.png",
+      "sha256": "b26e49958f89931ac3223a37da10f5c49d5c2c3982b69979c360e743819ce803",
+      "status": "HOLD",
+      "licenseStatus": "HOLD_BRAND_REFERENCE"
+    },
+    {
+      "assetId": "cai-hub-analytics-spec",
+      "path": "/public/assets/aistudio/file_000000006e848210878b47dd20f5e844_b2c2a436.png",
+      "publicUrl": "/assets/aistudio/file_000000006e848210878b47dd20f5e844_b2c2a436.png",
+      "sha256": "b2c2a4361cfd93be93b4fd088a702a7b43e4f8c711c36c25f1c08f45d744ac57",
+      "status": "HOLD",
+      "licenseStatus": "HOLD_BRAND_REFERENCE"
+    },
+    {
+      "assetId": "cai-dobbie-card-ref",
+      "path": "/public/assets/aistudio/Screenshot_20261128_173100_d9a9c224.jpg",
+      "publicUrl": "/assets/aistudio/Screenshot_20261128_173100_d9a9c224.jpg",
+      "sha256": "d9a9c22420bedbb1270ce3f6979674e27fc79bd6bedbd199a3b3df435114dbf8",
+      "status": "HOLD",
+      "licenseStatus": "HOLD_BRAND_REFERENCE"
+    }
+  ],
+  "stationPreviewAssets": [
     {
       "assetId": "vie-u7-station-innovation",
       "path": "/src/assets/images/station_innovation_orbital_1795893700702.jpg",
@@ -39,13 +118,13 @@
   ],
   "gates": {
     "trust": {
-      "brandingCompliance": 92,
+      "brandingCompliance": 96,
       "apiAndOwnerIsolationLocal": 95,
       "budgetAndHold": 100,
       "liveBackendReadback": "NOT_PROVEN"
     },
     "quality": {
-      "brandConsistency": 94,
+      "brandConsistency": 96,
       "responsiveAndTouch": 92,
       "accessibilityWcag22AA": 91,
       "physicalAndroidTalkBack": "NOT_PROVEN"

@@ -169,7 +169,7 @@ export const AgentAvatarEditor: React.FC<AgentAvatarEditorProps> = ({
     }
   };
 
-  const handleExport1080Png = () => {
+  const handleExport1080Png = async () => {
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
     canvas.height = 1080;
@@ -187,10 +187,35 @@ export const AgentAvatarEditor: React.FC<AgentAvatarEditorProps> = ({
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1080, 1080);
 
+    // 7-Color Universe-7 Spectral Top Bar
+    const spectrum = ['#67E8F9', '#B794F4', '#F9BF21', '#F9A8D4', '#F87171', '#60A5FA', '#4ADE80'];
+    spectrum.forEach((hex, idx) => {
+      ctx.fillStyle = hex;
+      ctx.fillRect(36 + idx * (1008 / 7), 36, 1008 / 7, 8);
+    });
+
     // Outer frame
     ctx.strokeStyle = profile.avatar.primaryColor;
     ctx.lineWidth = 6;
     ctx.strokeRect(36, 36, 1008, 1008);
+
+    // Deterministic Original CAPITAL-AI Logo Compositing (top-left)
+    const logoImg = await new Promise<HTMLImageElement | null>((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = '/assets/aistudio/capital-ai-avatar-1024x1024_ca86d9dd.png';
+    });
+    if (logoImg) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(116, 118, 48, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(logoImg, 68, 70, 96, 96);
+      ctx.restore();
+    }
 
     // Orbital telemetry circle
     ctx.strokeStyle = profile.avatar.accentColor;
@@ -754,12 +779,25 @@ export const AgentAvatarEditor: React.FC<AgentAvatarEditorProps> = ({
           </div>
 
           {/* Concept Characters Reference Notice (Never auto-registered) */}
-          <div className="rounded-xl border border-slate-400/20 bg-[#081229]/90 p-3.5 text-xs">
+          <div className="rounded-xl border border-slate-400/20 bg-[#081229]/90 p-3.5 text-xs space-y-3">
             <div className="flex items-center gap-2 font-semibold text-slate-200">
               <ShieldAlert className="h-4 w-4 text-[#F87171]" aria-hidden="true" />
               <span>Konzeptreferenzen (nicht automatisch registriert)</span>
             </div>
-            <ul className="mt-2 space-y-1 text-[11px] text-slate-400">
+            <div className="flex items-start gap-3 rounded-lg border border-slate-400/15 bg-[#0d1b3a] p-2">
+              <img
+                src="/assets/aistudio/Screenshot_20261128_173100_d9a9c224.jpg"
+                alt="DOBBIE Agent 002 Konzept-Referenzkarte"
+                className="h-24 w-14 shrink-0 rounded border border-slate-400/25 object-cover"
+              />
+              <div className="text-[11px] text-slate-300">
+                <div className="font-semibold text-[#F9BF21]">DOBBIE · Agent 002 Referenz</div>
+                <p className="mt-0.5 text-slate-400">
+                  Dokumentiert +5 PR-Fortschritt, +15 Quick Win und +40 X + VIE ohne automatische Profilübernahme.
+                </p>
+              </div>
+            </div>
+            <ul className="space-y-1 text-[11px] text-slate-400">
               {CONCEPT_CHARACTER_REFERENCES.map((ref) => (
                 <li key={ref.name} className="flex items-center justify-between gap-2">
                   <span>

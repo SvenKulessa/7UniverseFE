@@ -19,6 +19,22 @@ import {
 import { GameApiAdapter } from '../src/adapters/GameApiAdapter.ts';
 import { MockGameAdapter } from '../src/adapters/MockGameAdapter.ts';
 import { INITIAL_MISSIONS, CANONICAL_SECTORS, ANIMAL_CLASSES } from '../src/data/universeData.ts';
+import {
+  UPLOADED_BRAND_ASSETS,
+  UNIVERSAL_BRAND_KITS,
+  PLATFORM_ADAPTERS,
+  EXTERNAL_PRODUCT_TEMPLATES,
+  CONSOLIDATED_VIE_RECORDS,
+} from '../src/data/brandOSData.ts';
+import {
+  UNIVERSE_7_COLOR_PALETTE,
+  LICENSED_CONTEXT_BADGES,
+  INITIAL_FRIEND_CONTACTS,
+  LIGHT_YEAR_METERS,
+  SPEED_OF_LIGHT_MPS,
+  computeStarshipPostPhysics,
+  ENTERPRISE_LEARNING_HUB_PROMO,
+} from '../src/data/starshipQuestData.ts';
 
 async function runTests() {
   let passed = 0;
@@ -246,7 +262,42 @@ async function runTests() {
     assert.equal(probe.verified, false);
   });
 
-  console.log(`\nALL_TESTS_PASSED: ${passed}/11`);
+  await test('12. Universal Brand OS contract completeness (11 assets, 5 kits, 8 adapters, 7 templates)', () => {
+    assert.equal(UPLOADED_BRAND_ASSETS.length, 11);
+    for (const asset of UPLOADED_BRAND_ASSETS) {
+      assert.match(asset.sha256, /^[a-f0-9]{64}$/, `Invalid sha256 on ${asset.id}`);
+      assert.ok(asset.url.startsWith('/assets/aistudio/'), `Expected /assets/aistudio path on ${asset.id}`);
+    }
+    assert.equal(CONSOLIDATED_VIE_RECORDS.length, 11);
+    assert.equal(UNIVERSAL_BRAND_KITS.length, 5);
+    assert.equal(PLATFORM_ADAPTERS.length, 8);
+    assert.equal(EXTERNAL_PRODUCT_TEMPLATES.length, 7);
+    const socialAdapter = PLATFORM_ADAPTERS.find((a) => a.id === 'SOCIAL_MEDIA');
+    assert.equal(socialAdapter?.capabilityStatus, 'HOLD_CAPABILITY_CHECK');
+  });
+
+  await test('13. 7Universe palette, licensed badges, 1-light-year physics & Schlawiner promo contract', () => {
+    assert.deepEqual(
+      UNIVERSE_7_COLOR_PALETTE.map((c) => c.hex),
+      ['#4ADE80', '#60A5FA', '#F87171', '#F9A8D4', '#F9BF21', '#B794F4', '#67E8F9']
+    );
+    assert.equal(LICENSED_CONTEXT_BADGES.length, 7);
+    assert.ok(INITIAL_FRIEND_CONTACTS.length >= 4);
+
+    const phys = computeStarshipPostPhysics({
+      txPowerWatts: 100000,
+      frequencyGHz: 32,
+      ismMagneticTesla: 5e-10,
+    });
+    assert.equal(phys.distanceMeters, LIGHT_YEAR_METERS);
+    assert.ok(Math.abs(phys.radiationPressureForceN - 100000 / SPEED_OF_LIGHT_MPS) < 1e-12);
+    assert.ok(phys.freeSpacePathLossDb > 300);
+    assert.ok(phys.lorentzForceOnPlasmaProtonN > 0);
+    assert.equal(ENTERPRISE_LEARNING_HUB_PROMO.promoCode, 'Schlawiner');
+    assert.equal(ENTERPRISE_LEARNING_HUB_PROMO.discountPercent, 100);
+  });
+
+  console.log(`\nALL_TESTS_PASSED: ${passed}/13`);
 }
 
 runTests().catch((err) => {
