@@ -66,16 +66,13 @@ export class GameApiAdapter implements IGameApiAdapter {
   private readonly timeoutMs: number;
 
   constructor(baseUrl = '', timeoutMs = 3500) {
-    // Reject cross-origin arbitrary base URLs unless explicitly matching window.location.origin
-    if (
-      baseUrl &&
-      typeof window !== 'undefined' &&
-      !baseUrl.startsWith('/') &&
-      !baseUrl.startsWith(window.location.origin)
-    ) {
+    const origin = typeof window === 'undefined' ? 'http://localhost' : window.location.origin;
+    const url = new URL(baseUrl || '/', origin);
+    if (url.origin !== origin || url.username || url.password || url.search || url.hash ||
+        (typeof window === 'undefined' && baseUrl && !baseUrl.startsWith('/'))) {
       throw new Error('Fail-Closed: Cross-Origin API-Basis nicht zulässig.');
     }
-    this.baseUrl = baseUrl;
+    this.baseUrl = url.pathname.replace(/\/+$/, '');
     this.timeoutMs = timeoutMs;
   }
 

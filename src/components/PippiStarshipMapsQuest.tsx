@@ -340,9 +340,9 @@ export const PippiStarshipMapsQuest: React.FC<PippiStarshipMapsQuestProps> = ({
       await navigator.clipboard.writeText(ENTERPRISE_LEARNING_HUB_PROMO.promoCode);
       setPromoCopied(true);
       window.setTimeout(() => setPromoCopied(false), 1800);
-      onNotify('Promo-Code "Schlawiner" in die Zwischenablage kopiert.');
+      onNotify('Promo-Code "SHW7NR" in die Zwischenablage kopiert.');
     } catch {
-      onNotify('Kopieren nicht verfügbar — Code lautet: Schlawiner');
+      onNotify('Kopieren nicht verfügbar — Code lautet: SHW7NR');
     }
   };
 
@@ -353,9 +353,9 @@ export const PippiStarshipMapsQuest: React.FC<PippiStarshipMapsQuestProps> = ({
       setPromoMsg(
         'Enterprise Bundle mit Learning Hub Paket lokal freigeschaltet: 2 Wochen freier Zugang (100 % Rabatt · DEMO_ONLY, 0 EUR Zusatzbudget).'
       );
-      onNotify('Promo-Code "Schlawiner" im lokalen Demo-Modus aktiviert.');
+      onNotify('Promo-Code "SHW7NR" im lokalen Demo-Modus aktiviert.');
     } else {
-      setPromoMsg('Ungültiger Code. Tipp: Der freigeschaltete Code lautet "Schlawiner".');
+      setPromoMsg('Ungültiger Code. Tipp: Der freigeschaltete Code lautet "SHW7NR".');
     }
   };
 
@@ -454,7 +454,7 @@ export const PippiStarshipMapsQuest: React.FC<PippiStarshipMapsQuestProps> = ({
               {
                 step: 'Hinweis 4 · Enterprise Bundle',
                 color: '#F9BF21',
-                text: 'Sichere dir 2 Wochen Learning Hub (100 % Rabatt) mit dem Code "Schlawiner".',
+                text: 'Sichere dir 2 Wochen Learning Hub (100 % Rabatt) mit dem Code "SHW7NR".',
               },
             ].map((h) => (
               <div
@@ -860,7 +860,7 @@ export const PippiStarshipMapsQuest: React.FC<PippiStarshipMapsQuestProps> = ({
         </form>
       </section>
 
-      {/* 4. Reward Card: Enterprise Bundle mit Learning Hub Paket (2 Wochen frei · 100 % Rabatt · Schlawiner) */}
+      {/* 4. Reward Card: Enterprise Bundle mit Learning Hub Paket (2 Wochen frei · 100 % Rabatt · SHW7NR) */}
       <section
         aria-label="Freigeschalteter Promo-Code: Enterprise Bundle mit Learning Hub Paket"
         className="u7-panel overflow-hidden rounded-2xl border border-[#F9BF21]/55 bg-gradient-to-br from-[#0d1b3a] via-[#0a1633] to-[#1a1033] shadow-2xl"
@@ -936,7 +936,7 @@ export const PippiStarshipMapsQuest: React.FC<PippiStarshipMapsQuestProps> = ({
                   type="text"
                   value={promoInput}
                   onChange={(e) => setPromoInput(e.target.value)}
-                  placeholder="Schlawiner"
+                  placeholder="SHW7NR"
                   className="min-h-[44px] flex-1 rounded-lg border border-slate-400/30 bg-[#0a1633] px-3 font-mono text-sm text-[#F8FAFC]"
                 />
                 <button

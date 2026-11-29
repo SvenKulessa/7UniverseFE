@@ -228,6 +228,6 @@ export const ENTERPRISE_LEARNING_HUB_PROMO = {
   packageTitle: 'Enterprise Bundle mit Learning Hub Paket',
   durationLabel: '2 Wochen freier Zugang auf den Learning Hub',
   discountPercent: 100,
-  promoCode: 'Schlawiner',
+  promoCode: 'SHW7NR',
   governanceLabel: 'DEMO_ONLY · PUBLICATION=HOLD · ZUSATZBUDGET=0 EUR',
 } as const;

@@ -281,15 +281,15 @@ export function App() {
           hashSha256: hash,
           createdAt: nowIso,
           notes:
-            'Getarntes Pippi-Avatar-Bild im Universe-Spielfeld entdeckt (Fiktive Spielmission) -> Live Maps & Schlawiner-Promo freigeschaltet.',
+            'Getarntes Pippi-Avatar-Bild im Universe-Spielfeld entdeckt (Fiktive Spielmission) -> Live Maps & SHW7NR-Promo freigeschaltet.',
         },
         ...prev,
       ]);
       pushNotification(
-        'Verstecktes Pippi-Bild gefunden! Hinweise, Live Maps (1 Lj Raumschiff-Badge) & Code "Schlawiner" freigeschaltet.'
+        'Verstecktes Pippi-Bild gefunden! Hinweise, Live Maps (1 Lj Raumschiff-Badge) & Code "SHW7NR" freigeschaltet.'
       );
     }
-    setActiveTab('STARSHIP_MAPS');
+    setActiveTab('MEIN_AGENT');
   };
 
   const handleExecuteSimulatedRun = async () => {
@@ -763,7 +763,7 @@ export function App() {
         </div>
         )}
 
-        {/* View: STARSHIP_MAPS (Hidden Pippi Quest + Live Google Maps + 1 Light-Year Physics + Schlawiner Promo) */}
+        {/* View: STARSHIP_MAPS (Hidden Pippi Quest + Live Google Maps + 1 Light-Year Physics + SHW7NR Promo) */}
         {activeTab === 'STARSHIP_MAPS' && (
           <PippiStarshipMapsQuest
             pippiFound={pippiFound}
@@ -848,6 +848,13 @@ export function App() {
         {/* View: MEIN AGENT (Genesis) */}
         {activeTab === 'MEIN_AGENT' && (
           <div className="space-y-5">
+            {pippiFound && (
+              <section aria-label="Digitale Spur – privater Profile Hub" className="rounded-xl border border-cyan-400/40 p-4">
+                <h2 className="font-bold">Logo-Generator · SHW7NR</h2>
+                <p>Fiktive Mission: lokale Vorschau. Produktive Freischaltung ausschließlich nach serverseitiger SSR-Besitzer- und Berechtigungsprüfung.</p>
+                <p>Deep File Protection: Agent-Skill-Uploads benötigen serverseitige Quarantäne, Dateitypprüfung und Sicherheitsprüfung. Upload noch nicht produktiv freigeschaltet.</p>
+              </section>
+            )}
             <AgentAvatarEditor
               profile={profile}
               runtime={runtime}

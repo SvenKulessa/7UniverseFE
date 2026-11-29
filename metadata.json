@@ -4,5 +4,19 @@
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  ],
+  "agentRace": {
+    "mission": "FIND_PIPPI_001",
+    "fictional": true,
+    "promoCode": "SHW7NR",
+    "promoStatus": "DEMO_ONLY",
+    "publication": "HOLD",
+    "logoGenerator": {
+      "trigger": "PIPPI_IMAGE_DISCOVERY",
+      "target": "PRIVATE_PROFILE_HUB",
+      "serverEntitlementRequired": true
+    },
+    "skillUpload": "QUARANTINE_REQUIRED",
+    "deepFileProtection": "SERVER_SCAN_REQUIRED"
+  }
 }
