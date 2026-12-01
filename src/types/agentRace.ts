@@ -149,11 +149,34 @@ export interface AgentRunnerProfile {
   privacyAccepted: boolean;
   genesisStep: number;
   serverRegistered: boolean;
+  localGenesisRegistered?: boolean;
+  starbookVisible?: boolean;
+  jajaBuddyActive?: boolean;
+  inventory?: InventoryItem[];
+  teamAllies?: TeamAlly[];
   verifiedTechPoints: number | null; // null => NOT_PROVEN
   verifiedMarketingPoints: number | null;
   demoPracticePoints: number;
   lastEvidenceAt: string | null;
   profilePath: string;
+}
+
+export interface InventoryItem {
+  id: string;
+  name: string;
+  description: string;
+  hasHorseShirt?: boolean;
+  hasTalerBehindEar?: boolean;
+  talerUsed?: boolean;
+  acquiredAt: string;
+}
+
+export interface TeamAlly {
+  id: string;
+  handle: string;
+  role: string;
+  recruitedVia: string;
+  joinedAt: string;
 }
 
 export interface EvidenceRecord {

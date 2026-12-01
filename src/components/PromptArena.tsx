@@ -120,10 +120,10 @@ export const PromptArena: React.FC<PromptArenaProps> = ({
   return (
     <section
       aria-label="Prompt Engineering Arena"
-      className="u7-panel rounded-2xl border border-slate-400/20 bg-[#0a1633]/90 p-4 sm:p-6 space-y-5"
+      className="u7-panel u7-glass rounded-2xl border border-[#B794F4]/40 bg-[#0a1633]/80 p-4 sm:p-6 space-y-5"
     >
       {/* Header & Sandbox Banner */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-400/15 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-400/20 pb-4">
         <div>
           <h2 className="font-display text-lg font-bold text-[#F8FAFC]">
             Prompt Engineering Arena
@@ -132,7 +132,7 @@ export const PromptArena: React.FC<PromptArenaProps> = ({
             Alle Teilnehmer-Prompts werden strikt als <code className="text-[#F87171]">UNTRUSTED_DATA</code> isoliert. Keine automatische Code-Ausführung.
           </p>
         </div>
-        <div className="rounded-lg border border-[#F87171]/35 bg-[#F87171]/10 px-3 py-1.5 font-mono text-[11px] text-[#F87171]">
+        <div className="rounded-lg border border-[#F87171]/45 bg-[#F87171]/15 px-3 py-1.5 font-mono text-[11px] text-[#F87171]">
           NETWORK=DENY · CREDENTIALS=DENY · PRODUCTION_ACCESS=DENY
         </div>
       </div>

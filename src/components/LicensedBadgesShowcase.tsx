@@ -15,6 +15,7 @@ import {
   LicensedContextBadge,
 } from '../data/starshipQuestData';
 import { SectorId } from '../types/agentRace';
+import { DomainPlanetLogo } from './DomainPlanetLogo';
 
 interface LicensedBadgesShowcaseProps {
   activeSector?: SectorId;
@@ -58,10 +59,10 @@ export const LicensedBadgesShowcase: React.FC<LicensedBadgesShowcaseProps> = ({
           </span>
         </div>
 
-        {/* All 7 Official Universe Branding Colors */}
+        {/* All 7 Official Universe Branding Colors + Domain Planet Logos */}
         <div
-          role="list"
-          aria-label="Alle 7 kanonischen Capital-AI Universe-7 Branding-Farben"
+          role="group"
+          aria-label="Alle 7 kanonischen Capital-AI Universe-7 Planeten & Branding-Farben"
           className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"
         >
           {UNIVERSE_7_COLOR_PALETTE.map((col) => {
@@ -71,19 +72,16 @@ export const LicensedBadgesShowcase: React.FC<LicensedBadgesShowcaseProps> = ({
                 key={col.id}
                 type="button"
                 onClick={() => onSelectSector?.(col.sector)}
+                aria-pressed={isSelected}
                 className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition-colors min-h-[48px] ${
                   isSelected
                     ? 'bg-[#0d1b3a] border-[#F8FAFC]/70'
                     : 'bg-[#081229]/90 border-slate-400/20 hover:border-slate-300/45'
                 }`}
               >
-                <div className="flex w-full items-center justify-between gap-1">
-                  <span
-                    className="h-3.5 w-3.5 rounded-sm border border-white/20"
-                    style={{ backgroundColor: col.hex }}
-                    aria-hidden="true"
-                  />
-                  <span className="font-mono text-[10px] font-bold text-slate-300">
+                <div className="flex w-full items-center justify-between gap-1.5">
+                  <DomainPlanetLogo sector={col.sector} size={26} decorative={true} />
+                  <span className="font-mono text-[10px] font-bold text-slate-200">
                     {col.hex}
                   </span>
                 </div>

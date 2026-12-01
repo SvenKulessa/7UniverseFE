@@ -72,14 +72,14 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
   return (
     <section
       aria-label="Missionszentrale Explorer"
-      className="u7-panel flex flex-col rounded-2xl border border-slate-400/20 bg-[#0a1633]/90 p-4"
+      className="u7-panel u7-glass flex flex-col rounded-2xl border border-[#67E8F9]/35 bg-[#0a1633]/80 p-4"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-slate-400/15 pb-3">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-400/20 pb-3">
         <div>
           <h2 className="font-display text-base font-bold text-[#F8FAFC]">
             Missionszentrale
           </h2>
-          <p className="text-xs text-slate-400 tabular-nums">
+          <p className="text-xs text-slate-300 tabular-nums">
             {filteredMissions.length} von {sectorScopeTotal} Missionen
             {activeSectorDef ? ` in ${activeSectorDef.id}` : ' (alle Sektoren)'}
           </p>
@@ -93,7 +93,7 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
         {activeSectorDef ? ` im Sektor ${activeSectorDef.name}` : ' über alle Sektoren'}.
       </div>
 
-      {/* Search & Filters (CSS Grid, Touch-Optimized >=48px targets) */}
+      {/* Search & Filters (Universe-7 bordered selection fields, max 3 colors per field) */}
       <div className="mt-3 grid grid-cols-1 gap-2.5">
         <div>
           <label
@@ -110,7 +110,7 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
           </label>
           <div className="relative flex items-center">
             <Search
-              className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400"
+              className="pointer-events-none absolute left-3 h-4 w-4 text-[#67E8F9]"
               aria-hidden="true"
             />
             <input
@@ -130,7 +130,7 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
                   ? `Missionen nach Name oder ID im Sektor ${activeSectorDef.name} durchsuchen`
                   : 'Missionen nach Name oder ID über alle Sektoren durchsuchen'
               }
-              className="min-h-[48px] w-full rounded-xl border border-slate-400/25 bg-[#081229] pl-9 pr-11 text-xs text-[#F8FAFC] placeholder:text-slate-400 focus:border-[#67E8F9] focus:outline-none"
+              className="u7-select-field min-h-[48px] w-full rounded-xl border bg-[#081229]/85 pl-9 pr-11 text-xs text-[#F8FAFC] placeholder:text-slate-400"
             />
             {query && (
               <button
@@ -150,7 +150,8 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
             aria-label="Nach Sektor filtern"
             value={selectedSectorFilter}
             onChange={(e) => onSectorFilterChange(e.target.value as SectorId | 'ALL')}
-            className="min-h-[48px] rounded-xl border border-slate-400/25 bg-[#081229] px-3 text-xs text-[#F8FAFC]"
+            style={{ borderColor: '#67E8F9' }}
+            className="u7-select-field min-h-[48px] rounded-xl border bg-[#081229]/85 px-3 text-xs text-[#F8FAFC]"
           >
             <option value="ALL">Alle 7 Sektoren</option>
             {CANONICAL_SECTORS.map((s) => (
@@ -164,7 +165,8 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
             aria-label="Nach Kategorie filtern"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as MissionCategory | 'ALL')}
-            className="min-h-[48px] rounded-xl border border-slate-400/25 bg-[#081229] px-3 text-xs text-[#F8FAFC]"
+            style={{ borderColor: '#B794F4' }}
+            className="u7-select-field min-h-[48px] rounded-xl border bg-[#081229]/85 px-3 text-xs text-[#F8FAFC]"
           >
             <option value="ALL">Alle Kategorien</option>
             {(Object.keys(CATEGORY_LABELS) as MissionCategory[]).map((cat) => (
@@ -178,7 +180,8 @@ export const MissionExplorer: React.FC<MissionExplorerProps> = ({
             aria-label="Nach Status filtern"
             value={stateFilter}
             onChange={(e) => setStateFilter(e.target.value as MissionState | 'ALL')}
-            className="min-h-[48px] rounded-xl border border-slate-400/25 bg-[#081229] px-3 text-xs text-[#F8FAFC]"
+            style={{ borderColor: '#F9BF21' }}
+            className="u7-select-field min-h-[48px] rounded-xl border bg-[#081229]/85 px-3 text-xs text-[#F8FAFC]"
           >
             <option value="ALL">Alle Zustände</option>
             <option value="AVAILABLE">AVAILABLE</option>

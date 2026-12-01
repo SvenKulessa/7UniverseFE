@@ -57,7 +57,7 @@ export const RuntimeStatus: React.FC<RuntimeStatusProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Panel schließen"
-            className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-400/20 text-slate-300 hover:text-white"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-400/25 text-slate-200 hover:text-white"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -104,7 +104,7 @@ export const RuntimeStatus: React.FC<RuntimeStatusProps> = ({
             type="button"
             disabled={probing}
             onClick={handleProbe}
-            className="min-h-[40px] rounded-lg border border-[#F9BF21]/40 px-3 font-semibold text-[#F9BF21]"
+            className="min-h-[44px] rounded-lg border border-[#F9BF21]/50 px-3.5 py-2 font-semibold text-[#F9BF21] hover:bg-[#F9BF21]/10"
           >
             {probing ? 'Prüfe…' : 'Backend-Readback prüfen'}
           </button>
@@ -135,7 +135,7 @@ export const RuntimeStatus: React.FC<RuntimeStatusProps> = ({
           ].map((opt) => (
             <label
               key={opt.key}
-              className="flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-lg border border-slate-400/15 bg-[#0d1b3a] px-3 py-2"
+              className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg border border-slate-400/20 bg-[#0d1b3a] px-3 py-2"
             >
               <input
                 type="checkbox"
@@ -143,9 +143,9 @@ export const RuntimeStatus: React.FC<RuntimeStatusProps> = ({
                 onChange={(e) =>
                   onUpdateA11y({ ...a11y, [opt.key]: e.target.checked })
                 }
-                className="h-4 w-4 accent-[#67E8F9]"
+                className="h-5 w-5 accent-[#67E8F9]"
               />
-              <span className="text-slate-200">{opt.label}</span>
+              <span className="text-slate-100">{opt.label}</span>
             </label>
           ))}
         </div>

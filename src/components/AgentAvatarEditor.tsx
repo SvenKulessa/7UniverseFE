@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, Copy, Check, ShieldAlert, UserPlus, Sparkles } from 'lucide-react';
+import { Download, Copy, Check, ShieldAlert, UserPlus, Sparkles, BookOpen, Users, Package } from 'lucide-react';
 import {
   AgentRunnerProfile,
   AnimalClass,
@@ -15,6 +15,7 @@ import {
   SOFT_SKILL_OPTIONS,
 } from '../data/universeData';
 import { RunnerAvatarSvg } from './RunnerAvatarSvg';
+import { MonkeyWithTalerSvg } from './MonkeyWithTalerSvg';
 import { IGameApiAdapter } from '../adapters/GameApiAdapter';
 
 interface AgentAvatarEditorProps {
@@ -22,6 +23,7 @@ interface AgentAvatarEditorProps {
   runtime: RuntimeStatusState;
   adapter: IGameApiAdapter;
   onUpdateProfile: (next: AgentRunnerProfile) => void;
+  onClickTalerRecruitSabrina?: () => void;
   onNotify: (text: string) => void;
 }
 
@@ -123,6 +125,7 @@ export const AgentAvatarEditor: React.FC<AgentAvatarEditorProps> = ({
   runtime,
   adapter,
   onUpdateProfile,
+  onClickTalerRecruitSabrina,
   onNotify,
 }) => {
   const [activeStep, setActiveStep] = useState<number>(profile.genesisStep || 1);
@@ -288,11 +291,18 @@ export const AgentAvatarEditor: React.FC<AgentAvatarEditorProps> = ({
         animalClass: profile.animalClass,
         idempotencyKey: `genesis-${profile.runnerId}-${Date.now()}`,
       });
-      setRegisterStatus(res.message);
-      if (res.accepted && res.runnerId) {
-        updateField('serverRegistered', true);
-      }
-      onNotify(res.message);
+      setRegisterStatus(
+        `${res.message} AgentRunner lokal für Marketplace-Prompt-Listings freigeschaltet.`
+      );
+      onUpdateProfile({
+        ...profile,
+        localGenesisRegistered: true,
+        serverRegistered: Boolean(res.accepted && res.runnerId),
+        genesisStep: 10,
+      });
+      onNotify(
+        `${profile.pseudonym} registriert — Agent Prompts können jetzt direkt im Marketplace angeboten werden.`
+      );
     } finally {
       setRegisterPending(false);
     }
@@ -774,6 +784,133 @@ export const AgentAvatarEditor: React.FC<AgentAvatarEditorProps> = ({
                 <p className="text-[11px] text-[#4ADE80]" role="status">
                   {exportStatus}
                 </p>
+              )}
+            </div>
+          </div>
+
+          {/* Profil-Module: Sternen-Logbuch & jaja Buddy aktivieren/ausblenden + Inventar & Team */}
+          <div className="rounded-xl border border-[#67E8F9]/35 bg-[#081229]/90 p-4 text-xs space-y-3">
+            <div className="flex items-center gap-2 font-display text-sm font-bold text-[#67E8F9]">
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              <span>Profil-Schalter: Sternen-Logbuch &amp; jaja Buddy</span>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-400/20 bg-[#0d1b3a] p-2.5">
+                <div>
+                  <div className="font-semibold text-[#F8FAFC]">Sternen-Logbuch sichtbar</div>
+                  <div className="text-[11px] text-slate-400">
+                    Halb aufgeklapptes 3D-Logbuch mit Blättern, BI/BA &amp; Claim 7.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={profile.starbookVisible !== false}
+                  onClick={() => {
+                    const nextVis = profile.starbookVisible === false;
+                    updateField('starbookVisible', nextVis);
+                    onNotify(
+                      nextVis
+                        ? 'Sternen-Logbuch im Profil aktiviert.'
+                        : 'Sternen-Logbuch unsichtbar geschaltet.'
+                    );
+                  }}
+                  className={`min-h-[40px] min-w-[76px] rounded-lg border px-3 font-mono font-bold ${
+                    profile.starbookVisible !== false
+                      ? 'border-[#67E8F9] bg-[#67E8F9]/20 text-[#67E8F9]'
+                      : 'border-slate-500/40 bg-[#081229] text-slate-400'
+                  }`}
+                >
+                  {profile.starbookVisible !== false ? 'AKTIV' : 'AUS'}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-400/20 bg-[#0d1b3a] p-2.5">
+                <div>
+                  <div className="font-semibold text-[#F8FAFC]">jaja Buddy aktivieren</div>
+                  <div className="text-[11px] text-slate-400">
+                    Begleitender Copilot-Indikator im Live-HUD &amp; Cockpit.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={Boolean(profile.jajaBuddyActive)}
+                  onClick={() => {
+                    const nextBuddy = !profile.jajaBuddyActive;
+                    updateField('jajaBuddyActive', nextBuddy);
+                    onNotify(
+                      nextBuddy
+                        ? 'jaja Buddy im Profil aktiviert.'
+                        : 'jaja Buddy deaktiviert.'
+                    );
+                  }}
+                  className={`min-h-[40px] min-w-[76px] rounded-lg border px-3 font-mono font-bold ${
+                    profile.jajaBuddyActive
+                      ? 'border-[#4ADE80] bg-[#4ADE80]/20 text-[#4ADE80]'
+                      : 'border-slate-500/40 bg-[#081229] text-slate-400'
+                  }`}
+                >
+                  {profile.jajaBuddyActive ? 'AKTIV' : 'AUS'}
+                </button>
+              </div>
+            </div>
+
+            {/* Inventar & Team Roster */}
+            <div className="border-t border-slate-400/15 pt-3 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 font-semibold text-[#F9BF21]">
+                  <Package className="h-4 w-4" aria-hidden="true" />
+                  <span>Mein Inventar ({profile.inventory?.length ?? 0})</span>
+                </span>
+                <span className="flex items-center gap-1 font-mono text-[11px] text-[#4ADE80]">
+                  <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Team: {profile.teamAllies?.length ?? 0}</span>
+                </span>
+              </div>
+
+              {(!profile.inventory || profile.inventory.length === 0) ? (
+                <p className="rounded-lg border border-slate-400/15 bg-[#0d1b3a] p-2.5 text-[11px] text-slate-400">
+                  Noch keine Funde im Inventar. Tipp: Blättere im Sternen-Logbuch auf Seite 3 und drücke auf die grüne 7 zwischen Claim {'{ 7 }'} Claim!
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {profile.inventory.map((item) =>
+                    item.id === 'inv-pippi-monkey' ? (
+                      <MonkeyWithTalerSvg
+                        key={item.id}
+                        talerUsed={item.talerUsed}
+                        onClickTaler={onClickTalerRecruitSabrina}
+                      />
+                    ) : (
+                      <div
+                        key={item.id}
+                        className="rounded-lg border border-slate-400/20 bg-[#0d1b3a] p-2.5"
+                      >
+                        <div className="font-semibold text-[#F8FAFC]">{item.name}</div>
+                        <div className="text-[11px] text-slate-300">{item.description}</div>
+                      </div>
+                    )
+                  )}
+                </div>
+              )}
+
+              {profile.teamAllies && profile.teamAllies.length > 0 && (
+                <ul className="space-y-1.5 pt-1">
+                  {profile.teamAllies.map((ally) => (
+                    <li
+                      key={ally.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-[#4ADE80]/45 bg-[#4ADE80]/10 p-2.5"
+                    >
+                      <div>
+                        <div className="font-mono font-bold text-[#4ADE80]">{ally.handle}</div>
+                        <div className="text-[11px] text-slate-200">{ally.role}</div>
+                      </div>
+                      <span className="font-mono text-[10px] text-[#F9BF21]">IM TEAM</span>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
           </div>

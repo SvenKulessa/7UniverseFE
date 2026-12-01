@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: capital-ai-w3c-game-edge-worker
+    runtime: rust
+    plan: starter
+    region: frankfurt
+    buildCommand: cargo build --release --locked
+    startCommand: ./target/release/agent-runner-w3c-edge --mode edge-worker
+    healthCheckPath: /healthz
+    envVars:
+      - key: WORKER_ROLE
+        value: RENDER_W3C_EDGE_WORKER
+      - key: TOKIO_SPAWN_LIMIT
+        value: "64"
+      - key: VALKEY_URL
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: capital-ai-postgres
+          property: connectionString
+      - key: OPENAI_REASONING_KEY
+        sync: false
+      - key: DEEP_FILE_PROTECTION
+        value: "strict"
+      - key: PIPPI_PROMO_CODE
+        value: "Schlawiner"
+      - key: PUBLICATION_HOLD
+        value: "true"
+
+  - type: redis
+    name: capital-ai-valkey8-edge
+    plan: starter
+    region: frankfurt
+    maxmemoryPolicy: allkeys-lru

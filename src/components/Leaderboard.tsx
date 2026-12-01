@@ -47,14 +47,14 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
   return (
     <section
       aria-label="Rankings und AMVI"
-      className="u7-panel rounded-2xl border border-slate-400/20 bg-[#0a1633]/90 p-4 sm:p-5 space-y-4"
+      className="u7-panel u7-glass rounded-2xl border border-[#F9BF21]/40 p-4 sm:p-5 space-y-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/15 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/20 pb-3">
         <div className="flex items-center gap-3">
           <img
             src="/assets/aistudio/analytics-universe-orbit_e691753f.webp"
             alt="Analytics Universe Orbit 7-Sektoren-Telemetrie"
-            className="h-14 w-20 shrink-0 rounded-lg border border-slate-400/25 object-cover"
+            className="h-14 w-20 shrink-0 rounded-lg border border-[#67E8F9]/45 object-cover"
           />
           <div>
             <h2 className="font-display text-lg font-bold text-[#F8FAFC]">
@@ -70,32 +70,39 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({
         </span>
       </div>
 
-      {/* Tabs */}
+      {/* Tabs (3 Universe-7 colors per tab) */}
       <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Ranking-Ansichten">
         {[
-          { id: 'PERSONAL', label: 'Persönlicher Rang' },
-          { id: 'TECHNICAL', label: 'Technik-Rangliste' },
-          { id: 'MARKETING', label: 'Marketing-Rangliste' },
-          { id: 'HISTORY', label: 'Missionshistorie' },
-          { id: 'TEAM_CANDIDATE', label: 'Team (Kandidat)' },
-          { id: 'BENCHMARK', label: 'Benchmark-Vergleich' },
-          { id: 'AMVI', label: 'AMVI-Projektion' },
-        ].map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id as RankTab)}
-            className={`min-h-[38px] shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
-              tab === t.id
-                ? 'border-[#67E8F9] bg-[#67E8F9]/15 text-[#67E8F9]'
-                : 'border-slate-400/20 bg-[#081229] text-slate-300'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+          { id: 'PERSONAL', label: 'Persönlicher Rang', colors: ['#67E8F9', '#B794F4', '#F9BF21'] },
+          { id: 'TECHNICAL', label: 'Technik-Rangliste', colors: ['#60A5FA', '#4ADE80', '#67E8F9'] },
+          { id: 'MARKETING', label: 'Marketing-Rangliste', colors: ['#F9BF21', '#F9A8D4', '#67E8F9'] },
+          { id: 'HISTORY', label: 'Missionshistorie', colors: ['#4ADE80', '#67E8F9', '#F9BF21'] },
+          { id: 'TEAM_CANDIDATE', label: 'Team (Kandidat)', colors: ['#B794F4', '#F9A8D4', '#60A5FA'] },
+          { id: 'BENCHMARK', label: 'Benchmark-Vergleich', colors: ['#F87171', '#F9BF21', '#67E8F9'] },
+          { id: 'AMVI', label: 'AMVI-Projektion', colors: ['#F9A8D4', '#B794F4', '#4ADE80'] },
+        ].map((t) => {
+          const active = tab === t.id;
+          const [cBorder, cText, cDot] = t.colors;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTab(t.id as RankTab)}
+              style={{
+                borderColor: active ? cText : `${cBorder}80`,
+                boxShadow: active ? `0 0 12px ${cBorder}35` : undefined,
+              }}
+              className={`min-h-[38px] shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold whitespace-nowrap backdrop-blur-md ${
+                active ? 'bg-[#0d1b3a]/90' : 'bg-[#081229]/65 hover:bg-[#0d1b3a]/75'
+              }`}
+            >
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cDot }} aria-hidden="true" />
+              <span style={{ color: active ? cText : '#F8FAFC' }}>{t.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Warning when no live backend evidence */}

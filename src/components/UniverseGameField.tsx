@@ -10,6 +10,7 @@ import {
 } from '../types/agentRace';
 import { CANONICAL_SECTORS } from '../data/universeData';
 import { GenesisStation } from './GenesisStation';
+import { DOMAIN_PLANET_CATALOG, DomainPlanetLogo } from './DomainPlanetLogo';
 
 interface UniverseGameFieldProps {
   selectedSector: SectorId;
@@ -149,25 +150,18 @@ export const UniverseGameField: React.FC<UniverseGameFieldProps> = ({
       {/* Canonical 7-Color Universe Branding Signature */}
       <div className="relative z-10 h-1.5 w-full u7-spectrum-bar" aria-hidden="true" />
 
-      {/* Top Brand & Control Ribbon */}
+      {/* Top Brand & Control Ribbon (Blue logo removed per user direction) */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/20 bg-[#081229]/75 px-4 py-3.5 backdrop-blur-md">
-        <div className="flex items-center gap-3">
-          <img
-            src="/assets/aistudio/capital-ai-avatar-1024x1024_ca86d9dd.png"
-            alt="CAPITAL-AI Logo"
-            className="h-10 w-10 shrink-0 rounded-lg border border-[#F9BF21]/50 object-cover"
-          />
-          <div>
-            <div className="font-mono text-[11px] font-semibold tracking-wider text-[#F9BF21]">
-              CAPITAL-AI · GAME COCKPIT
-            </div>
-            <h1 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#F8FAFC] text-balance">
-              AGENTRUNNER – UNIVERSE 7
-            </h1>
-            <p className="text-xs text-slate-300">
-              CREATE. CONNECT. COMPETE. EVOLVE. · Sieben Farben. Unzählige Agenten. Eine gemeinsame Mission.
-            </p>
+        <div>
+          <div className="font-mono text-[11px] font-semibold tracking-wider text-[#F9BF21]">
+            CAPITAL-AI · GAME COCKPIT
           </div>
+          <h1 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#F8FAFC] text-balance">
+            AGENTRUNNER – UNIVERSE 7
+          </h1>
+          <p className="text-xs text-slate-300">
+            CREATE. CONNECT. COMPETE. EVOLVE. · Sieben Farben. Unzählige Agenten. Eine gemeinsame Mission.
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -284,15 +278,20 @@ export const UniverseGameField: React.FC<UniverseGameFieldProps> = ({
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 flex-1 space-y-1">
-                        <h3 className="text-sm font-bold text-[#F8FAFC]">
-                          <span className="sr-only">Sektor {index + 1} von {CANONICAL_SECTORS.length}: </span>
-                          <span className="font-mono" style={{ color: sector.color }}>
-                            {sector.name}
-                          </span>
-                          <span aria-hidden="true"> · </span>
-                          <span>{sector.stationName}</span>
-                        </h3>
-                        <p className="text-xs font-medium text-slate-200">{sector.domain}</p>
+                        <div className="flex items-center gap-2.5">
+                          <DomainPlanetLogo sector={sector.id} size={32} />
+                          <div>
+                            <h3 className="text-sm font-bold text-[#F8FAFC]">
+                              <span className="sr-only">Sektor {index + 1} von {CANONICAL_SECTORS.length}: </span>
+                              <span className="font-mono" style={{ color: sector.color }}>
+                                {sector.name}
+                              </span>
+                              <span aria-hidden="true"> · </span>
+                              <span>{DOMAIN_PLANET_CATALOG[sector.id].planetName}</span>
+                            </h3>
+                            <p className="text-xs font-medium text-slate-200">{sector.domain}</p>
+                          </div>
+                        </div>
                         <p className="text-xs text-slate-300">{sector.description}</p>
                         <dl className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-[11px] text-slate-300">
                           <div>
@@ -545,11 +544,11 @@ export const UniverseGameField: React.FC<UniverseGameFieldProps> = ({
                   />
                 </div>
 
-                {/* 7 Realistic Orbital Sector Stations (>= 48x48px interactive targets) */}
+                {/* 7 Orbital Domain Planet Stations (>= 48x48px interactive targets) */}
                 {CANONICAL_SECTORS.map((sector) => {
                   const rad = (sector.angleDeg * Math.PI) / 180;
-                  const pctX = 50 + Math.cos(rad) * 36.9;
-                  const pctY = 50 + Math.sin(rad) * 36.9;
+                  const pctX = 50 + Math.cos(rad) * 34;
+                  const pctY = 50 + Math.sin(rad) * 34;
                   const isSelected = sector.id === selectedSector;
                   const metrics = getSectorMetrics(sector);
 
@@ -566,38 +565,20 @@ export const UniverseGameField: React.FC<UniverseGameFieldProps> = ({
                       type="button"
                       onClick={() => handleSectorPick(sector)}
                       aria-pressed={isSelected}
-                      aria-label={`Sektor ${sector.name} – ${sector.stationName}: ${sector.domain}. ${metrics.completed} von ${metrics.sectorMissions.length} Missionen abgeschlossen. ${metrics.active} aktive Missionen (${metrics.loadLabel}, ${metrics.loadPct}% Auslastung).`}
+                      aria-label={`Planet ${DOMAIN_PLANET_CATALOG[sector.id].planetName}, Sektor ${sector.name}: ${sector.domain}. ${metrics.completed} von ${metrics.sectorMissions.length} Missionen abgeschlossen. ${metrics.active} aktive Missionen (${metrics.loadLabel}, ${metrics.loadPct}% Auslastung).`}
                       style={{
                         left: `${pctX}%`,
                         top: `${pctY}%`,
-                        borderColor: isSelected ? sector.color : 'rgba(148,163,184,0.35)',
+                        borderColor: isSelected ? sector.color : 'rgba(148,163,184,0.42)',
                         boxShadow: isSelected ? `0 0 22px ${sector.color}33` : undefined,
                       }}
-                      className={`absolute -translate-x-1/2 -translate-y-1/2 flex min-h-[52px] min-w-[112px] sm:min-w-[132px] items-center gap-2 rounded-xl border px-2 py-1.5 backdrop-blur-md transition-transform duration-150 ${
+                      className={`absolute -translate-x-1/2 -translate-y-1/2 flex min-h-[50px] min-w-[98px] sm:min-w-[136px] items-center gap-1.5 sm:gap-2 rounded-xl border px-1.5 sm:px-2 py-1.5 backdrop-blur-md transition-transform duration-150 ${
                         isSelected
                           ? 'scale-105 bg-[#081229]/95'
-                          : 'bg-[#081229]/85 hover:scale-105'
+                          : 'bg-[#081229]/90 hover:scale-105'
                       }`}
                     >
-                      {!stationImgErrors[sector.id] ? (
-                        <img
-                          src={sector.stationImageUrl}
-                          alt=""
-                          aria-hidden="true"
-                          referrerPolicy="no-referrer"
-                          onError={() =>
-                            setStationImgErrors((prev) => ({ ...prev, [sector.id]: true }))
-                          }
-                          className="h-8 w-8 shrink-0 rounded-full border object-cover"
-                          style={{ borderColor: sector.color }}
-                        />
-                      ) : (
-                        <span
-                          className="h-3 w-3 shrink-0 rounded-full"
-                          style={{ backgroundColor: sector.color }}
-                          aria-hidden="true"
-                        />
-                      )}
+                      <DomainPlanetLogo sector={sector.id} size={30} />
                       <div className="text-left min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-1.5">
                           <span
@@ -689,7 +670,7 @@ export const UniverseGameField: React.FC<UniverseGameFieldProps> = ({
                 <button
                   type="button"
                   onClick={onOpenStarshipQuest}
-                  className="min-h-[40px] rounded-lg bg-[#F9BF21] px-3.5 py-1.5 font-bold text-[#081229] hover:bg-[#F9BF21]/90 whitespace-nowrap"
+                  className="min-h-[44px] rounded-lg bg-[#F9BF21] px-3.5 py-2 font-bold text-[#081229] hover:bg-[#F9BF21]/90 whitespace-nowrap"
                 >
                   Sternenpost & Live Maps öffnen
                 </button>
@@ -701,18 +682,21 @@ export const UniverseGameField: React.FC<UniverseGameFieldProps> = ({
         {/* Active Sector Visual Station Dossier */}
         <div className="mt-4 rounded-2xl border border-slate-400/25 bg-[#081229]/85 p-4 backdrop-blur-md">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 border-b border-slate-400/15 pb-4">
-            {!stationImgErrors[activeSectorDef.id] && (
-              <img
-                src={activeSectorDef.stationImageUrl}
-                alt={`3D-Ansicht der Raumstation ${activeSectorDef.stationName}`}
-                referrerPolicy="no-referrer"
-                onError={() =>
-                  setStationImgErrors((prev) => ({ ...prev, [activeSectorDef.id]: true }))
-                }
-                className="h-24 w-24 shrink-0 rounded-xl border object-cover"
-                style={{ borderColor: activeSectorDef.color }}
-              />
-            )}
+            <div className="flex items-center gap-3 shrink-0">
+              <DomainPlanetLogo sector={activeSectorDef.id} size={56} decorative={false} />
+              {!stationImgErrors[activeSectorDef.id] && (
+                <img
+                  src={activeSectorDef.stationImageUrl}
+                  alt={`3D-Ansicht der Raumstation ${activeSectorDef.stationName}`}
+                  referrerPolicy="no-referrer"
+                  onError={() =>
+                    setStationImgErrors((prev) => ({ ...prev, [activeSectorDef.id]: true }))
+                  }
+                  className="h-16 w-16 shrink-0 rounded-xl border object-cover"
+                  style={{ borderColor: activeSectorDef.color }}
+                />
+              )}
+            </div>
 
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -722,12 +706,12 @@ export const UniverseGameField: React.FC<UniverseGameFieldProps> = ({
                 >
                   {activeSectorDef.name}
                 </span>
-                <span className="text-slate-600" aria-hidden="true">·</span>
+                <span className="text-slate-500" aria-hidden="true">·</span>
                 <span className="font-mono text-xs text-[#F9BF21]">
-                  {activeSectorDef.stationName}
+                  {DOMAIN_PLANET_CATALOG[activeSectorDef.id].planetName}
                 </span>
-                <span className="text-slate-600" aria-hidden="true">·</span>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-slate-500" aria-hidden="true">·</span>
+                <span className="text-[11px] text-slate-300">
                   {activeMetrics.stationUnlocked
                     ? 'Station aktiv'
                     : `Freischaltbar ab ${activeSectorDef.unlockThreshold} Mission`}

@@ -1,0 +1,46 @@
+[package]
+name = "agent-runner-w3c-edge"
+version = "3.0.0"
+edition = "2024"
+authors = ["Sven Kulessa <sven.kulessa@gmail.com>"]
+description = "Solo-2 LANDGRAPH RAG Maintainer: Agent Runner (ZTE Blade V70 Alpine) + W3C Canvas/WebGL Edge-Worker + Valkey 8 + Jamba-MoE Hybrid"
+
+[package.metadata.capital_ai]
+branch = "agent-runner-w3c-game-optimization-v3"
+pippi_agent_id = "pippi-agent-fictional"
+pippi_disclaimer = "Fiktive Spielmission – keine reale Vermisstenmeldung."
+promo_code = "Schlawiner"
+promo_offer = "Enterprise Bundle mit Learning Hub Paket (2 Wochen frei, 100% Rabatt, DEMO_ONLY)"
+deep_file_protection = true
+agent_skill_upload_sandbox = "UNTRUSTED_DATA_SHA256_VERIFIED"
+
+[dependencies]
+tokio = { version = "1.42", features = ["rt-multi-thread", "macros", "sync", "time", "net", "signal"] }
+axum = { version = "0.8", features = ["ws", "macros"] }
+tower-http = { version = "0.6", features = ["cors", "trace", "compression-zstd"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+redis = { version = "0.27", features = ["tokio-comp", "connection-manager", "aio"] }
+sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "postgres", "uuid", "chrono"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+sha2 = "0.10"
+hex = "0.4"
+uuid = { version = "1.11", features = ["v4", "serde"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+thiserror = "2.0"
+
+# W3C-Game & SSR Visual Embedded Graphic Styles
+wgpu = "24.0"
+lyon = "1.0"
+resvg = "0.44"
+tiny-skia = "0.11"
+image = { version = "0.25", default-features = false, features = ["png", "webp"] }
+futures-util = "0.3"
+bytemuck = { version = "1.20", features = ["derive"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

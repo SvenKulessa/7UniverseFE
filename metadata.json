@@ -1,8 +1,28 @@
 {
   "name": "AgentRunner – Universe 7",
-  "description": "CREATE. CONNECT. COMPETE. EVOLVE. Become an AgentRunner. Write your own story. Interaktives Universe-7-Spielfeld für Capital-AI.online (/agent-race).",
+  "description": "CREATE. CONNECT. COMPETE. EVOLVE. Interaktives Universe-7-Spielfeld (Capital-AI.online /agent-race) inkl. fiktivem Pippi-Agent-Signal (Promo-Code: Schlawiner · Enterprise Bundle mit 2 Wochen Learning Hub, 100% Rabatt, DEMO_ONLY), Deep File Protection & Agent Skill Upload.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  ],
+  "pippiAgent": {
+    "id": "pippi-agent-fictional",
+    "label": "PIPI / PIPPI – Agent Race • Find Pippi",
+    "classification": "Fiktive Spielmission – keine reale Vermisstenmeldung.",
+    "avatarAsset": "/assets/aistudio/file_00000000c41881f4b5445ff71d6e3781_c5441b43.png",
+    "race3BadgeAsset": "/assets/aistudio/file_000000002a6082439e9b9100ba616d28_eb2b9d33.png",
+    "promoCode": "Schlawiner",
+    "promoOffer": "Enterprise Bundle mit Learning Hub Paket (2 Wochen freier Zugang, 100 % Rabatt, DEMO_ONLY, Zusatzbudget 0 EUR)"
+  },
+  "securityAndExtensibility": {
+    "deepFileProtection": {
+      "enabled": true,
+      "policy": "FAIL_CLOSED · NETWORK=DENY · CREDENTIALS=DENY · PRODUCTION_ACCESS=DENY · SHA-256 Integritätsprüfung & Owner-Isolation"
+    },
+    "agentSkillUpload": {
+      "enabled": true,
+      "supportedFormats": [".md (SKILL.md)", ".json"],
+      "sandboxMode": "UNTRUSTED_DATA_LOCAL_VALIDATION"
+    }
+  }
 }

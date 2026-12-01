@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Lock, AlertTriangle, Play, Send, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Lock, AlertTriangle, Play, Send, ShieldCheck, Compass } from 'lucide-react';
 import { MissionItem, MissionState, RuntimeMode } from '../types/agentRace';
 import { canTransitionMissionState } from '../engine/gameSecurity';
 import { CANONICAL_SECTORS } from '../data/universeData';
@@ -9,6 +9,7 @@ interface MissionDetailProps {
   runtimeMode: RuntimeMode;
   onTransitionState: (missionId: string, nextState: MissionState, note: string) => void;
   onSolveDigitalTrace: (missionId: string, selectedSignal: string, checkValue: string) => void;
+  onOpenStarshipMode?: () => void;
 }
 
 export const MissionDetail: React.FC<MissionDetailProps> = ({
@@ -16,6 +17,7 @@ export const MissionDetail: React.FC<MissionDetailProps> = ({
   runtimeMode,
   onTransitionState,
   onSolveDigitalTrace,
+  onOpenStarshipMode,
 }) => {
   const [selectedSignal, setSelectedSignal] = useState<'A' | 'B' | 'C'>('B');
   const [checkValueInput, setCheckValueInput] = useState('');
@@ -183,6 +185,28 @@ export const MissionDetail: React.FC<MissionDetailProps> = ({
         </div>
       )}
 
+      {/* Niche Detective Quests Quick Launch to Sternen- & Raumschiff-Modus */}
+      {mission.id.startsWith('niche-scout-') && onOpenStarshipMode && (
+        <div className="mt-4 rounded-xl border border-[#F9BF21]/40 bg-[#081229] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 className="font-display text-sm font-bold text-[#F9BF21]">
+              Detektiv-Fall im Sternen- &amp; Raumschiff-Modus lösen
+            </h3>
+            <p className="mt-1 text-xs text-slate-300">
+              Entdecke und härte dieses Nischenprodukt per File-Config und Chat-Befehl im 5-Scouts-Werkbank-Deck (0 reale Punkte · DEMO_ONLY).
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenStarshipMode}
+            className="min-h-[48px] shrink-0 inline-flex items-center justify-center gap-2 rounded-xl border border-[#67E8F9]/60 bg-[#0d1b3a] px-4 py-2 text-xs font-bold text-[#67E8F9] hover:bg-[#67E8F9]/15 whitespace-nowrap"
+          >
+            <Compass className="h-4 w-4" aria-hidden="true" />
+            <span>Im Sternen- &amp; Detektiv-Modus konfigurieren</span>
+          </button>
+        </div>
+      )}
+
       {/* Skills & Evidence Checklist */}
       <div className="mt-4 grid gap-4 sm:grid-cols-2 text-xs">
         <div className="rounded-xl border border-slate-400/15 bg-[#081229]/75 p-3">
@@ -217,7 +241,7 @@ export const MissionDetail: React.FC<MissionDetailProps> = ({
           value={submissionNote}
           onChange={(e) => setSubmissionNote(e.target.value)}
           placeholder="Optionaler Vermerk zum lokalen Durchlauf…"
-          className="mt-1 min-h-[42px] w-full rounded-lg border border-slate-400/25 bg-[#081229] px-3 text-xs text-[#F8FAFC] placeholder:text-slate-500"
+          className="mt-1 min-h-[44px] w-full rounded-lg border border-slate-400/25 bg-[#081229] px-3 text-xs text-[#F8FAFC] placeholder:text-slate-400"
         />
 
         <div className="mt-3 flex flex-wrap items-center gap-2">

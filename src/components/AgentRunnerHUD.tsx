@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bell, ChevronDown, ChevronUp, ShieldCheck, WifiOff, Radio, MessageSquare, Target } from 'lucide-react';
+import { ChevronDown, ChevronUp, ShieldCheck, WifiOff, Radio, MessageSquare, Target } from 'lucide-react';
 import { AgentRunnerProfile, MissionItem, RuntimeStatusState } from '../types/agentRace';
 import { RunnerAvatarSvg } from './RunnerAvatarSvg';
 
@@ -7,8 +7,8 @@ interface AgentRunnerHUDProps {
   profile: AgentRunnerProfile;
   activeMission: MissionItem | null;
   runtime: RuntimeStatusState;
-  notifications: Array<{ id: string; text: string; timestamp: string; read: boolean }>;
-  onMarkNotificationsRead: () => void;
+  notifications?: Array<{ id: string; text: string; timestamp: string; read: boolean }>;
+  onMarkNotificationsRead?: () => void;
   onOpenRuntimeModal: () => void;
   onNavigateProfile: () => void;
   onNavigateMissions?: () => void;
@@ -19,16 +19,12 @@ export const AgentRunnerHUD: React.FC<AgentRunnerHUDProps> = ({
   profile,
   activeMission,
   runtime,
-  notifications,
-  onMarkNotificationsRead,
   onOpenRuntimeModal,
   onNavigateProfile,
   onNavigateMissions,
   onNavigateChat,
 }) => {
-  const [notifOpen, setNotifOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(false);
-  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const verifiedPointsText =
     profile.verifiedTechPoints === null
@@ -54,18 +50,13 @@ export const AgentRunnerHUD: React.FC<AgentRunnerHUDProps> = ({
 
   return (
     <header
-      className="sticky top-0 z-40 border-b border-slate-400/20 bg-[#081229]/95 backdrop-blur-md"
+      className="sticky top-0 z-40 border-b border-[#67E8F9]/25 bg-[#081229]/75 backdrop-blur-xl"
       aria-label="CAPITAL-AI Game Cockpit Live HUD"
     >
       {/* Compact Primary Bar */}
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-1.5 lg:px-6">
-        {/* Left: Brand Logo + Avatar + Runner Name + Class + Sector */}
+        {/* Left: Avatar + Runner Name + Class + Sector (Blue logo removed per user direction) */}
         <div className="flex min-w-0 items-center gap-2">
-          <img
-            src="/assets/aistudio/capital-ai-avatar-1024x1024_ca86d9dd.png"
-            alt="CAPITAL-AI"
-            className="h-8 w-8 shrink-0 rounded-lg border border-[#F9BF21]/40 object-cover"
-          />
           <button
             type="button"
             onClick={onNavigateProfile}
@@ -86,6 +77,11 @@ export const AgentRunnerHUD: React.FC<AgentRunnerHUDProps> = ({
                 <span className="font-mono text-xs text-[#67E8F9] capitalize whitespace-nowrap">
                   {profile.animalClass}
                 </span>
+                {profile.jajaBuddyActive && (
+                  <span className="hidden sm:inline-block rounded border border-[#4ADE80]/60 bg-[#4ADE80]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#4ADE80]">
+                    jaja Buddy
+                  </span>
+                )}
               </div>
               <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-400">
                 <span
@@ -137,9 +133,9 @@ export const AgentRunnerHUD: React.FC<AgentRunnerHUDProps> = ({
               type="button"
               onClick={onNavigateMissions}
               aria-label="Schnellzugriff Missionen"
-              className="hidden md:flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-400/20 bg-[#0d1b3a] px-2.5 text-xs text-slate-200 hover:border-[#67E8F9]/60"
+              className="hidden md:flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-400/25 bg-[#0d1b3a] px-2.5 text-xs text-slate-200 hover:border-[#67E8F9]/60"
             >
-              <Target className="h-3.5 w-3.5 text-[#67E8F9]" aria-hidden="true" />
+              <Target className="h-4 w-4 text-[#67E8F9]" aria-hidden="true" />
             </button>
           )}
           {onNavigateChat && (
@@ -147,9 +143,9 @@ export const AgentRunnerHUD: React.FC<AgentRunnerHUDProps> = ({
               type="button"
               onClick={onNavigateChat}
               aria-label="Schnellzugriff Spielchat"
-              className="hidden md:flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-slate-400/20 bg-[#0d1b3a] px-2.5 text-xs text-slate-200 hover:border-[#F9BF21]/60"
+              className="hidden md:flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-400/25 bg-[#0d1b3a] px-2.5 text-xs text-slate-200 hover:border-[#F9BF21]/60"
             >
-              <MessageSquare className="h-3.5 w-3.5 text-[#F9BF21]" aria-hidden="true" />
+              <MessageSquare className="h-4 w-4 text-[#F9BF21]" aria-hidden="true" />
             </button>
           )}
 
@@ -168,67 +164,6 @@ export const AgentRunnerHUD: React.FC<AgentRunnerHUDProps> = ({
             )}
             <span className="font-mono">{runtime.mode}</span>
           </button>
-
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                const next = !notifOpen;
-                setNotifOpen(next);
-                if (next && unreadCount > 0) {
-                  onMarkNotificationsRead();
-                }
-              }}
-              aria-expanded={notifOpen}
-              aria-label={`Benachrichtigungen (${unreadCount} ungelesen)`}
-              className="relative flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-400/20 bg-[#0d1b3a] text-slate-200 transition-colors hover:border-[#67E8F9]/50"
-            >
-              <Bell className="h-4 w-4" aria-hidden="true" />
-              {unreadCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#F9BF21] px-1 font-mono text-[10px] font-bold text-[#081229] tabular-nums">
-                  {unreadCount}
-                </span>
-              )}
-            </button>
-
-            {notifOpen && (
-              <div
-                role="dialog"
-                aria-label="HUD Benachrichtigungen"
-                className="absolute right-0 mt-2 w-80 max-w-[90vw] rounded-xl border border-slate-400/25 bg-[#0d1b3a] p-3 shadow-2xl z-50"
-              >
-                <div className="mb-2 flex items-center justify-between border-b border-slate-400/15 pb-2">
-                  <span className="text-xs font-semibold text-[#F8FAFC]">
-                    Protokoll-Meldungen
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setNotifOpen(false)}
-                    className="text-xs text-[#67E8F9] hover:underline"
-                  >
-                    Schließen
-                  </button>
-                </div>
-                <ul className="max-h-60 space-y-2 overflow-y-auto text-xs">
-                  {notifications.length === 0 ? (
-                    <li className="text-slate-400">Keine neuen Ereignisse.</li>
-                  ) : (
-                    notifications.slice(0, 8).map((n) => (
-                      <li
-                        key={n.id}
-                        className="border-b border-slate-400/10 pb-1.5 last:border-0"
-                      >
-                        <p className="text-slate-200">{n.text}</p>
-                        <span className="font-mono text-[11px] text-slate-400 tabular-nums">
-                          {new Date(n.timestamp).toLocaleTimeString('de-DE')}
-                        </span>
-                      </li>
-                    ))
-                  )}
-                </ul>
-              </div>
-            )}
-          </div>
 
           <button
             type="button"

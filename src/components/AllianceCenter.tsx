@@ -97,6 +97,28 @@ export const AllianceCenter: React.FC<AllianceCenterProps> = ({ profile, onNotif
         </button>
       </form>
 
+      {profile.teamAllies && profile.teamAllies.length > 0 && (
+        <div className="rounded-xl border border-[#4ADE80]/40 bg-[#081229] p-3 space-y-2">
+          <div className="font-semibold text-[#4ADE80]">Aktive Team-Gefährten</div>
+          <ul className="space-y-1.5">
+            {profile.teamAllies.map((ally) => (
+              <li
+                key={ally.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#4ADE80]/25 bg-[#0d1b3a] px-3 py-2"
+              >
+                <div>
+                  <div className="font-mono font-bold text-[#F8FAFC]">{ally.handle}</div>
+                  <div className="text-[11px] text-slate-300">
+                    {ally.role} · via {ally.recruitedVia}
+                  </div>
+                </div>
+                <span className="font-mono text-[10px] text-[#F9BF21]">TEAM</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {sentInvites.length > 0 && (
         <ul className="space-y-1.5">
           {sentInvites.map((inv) => (

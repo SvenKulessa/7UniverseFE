@@ -1,0 +1,35 @@
+services:
+  valkey8:
+    image: valkey/valkey:8-alpine
+    container_name: u7-valkey8-state
+    restart: unless-stopped
+    command: ["valkey-server", "/usr/local/etc/valkey/valkey.conf"]
+    volumes:
+      - ./valkey.conf:/usr/local/etc/valkey/valkey.conf:ro
+      - valkey_data:/data
+    ports:
+      - "127.0.0.1:6379:6379"
+    mem_limit: 5800m
+
+  agent-runner-rust-bridge:
+    build:
+      context: .
+      dockerfile: Dockerfile.alpine
+    container_name: u7-agent-runner-bridge
+    restart: unless-stopped
+    depends_on:
+      - valkey8
+    environment:
+      VALKEY_URL: "redis://valkey8:6379"
+      TOKIO_SPAWN_LIMIT: "64"
+      WORKER_ROLE: "ZTE_LOCAL_AGENT_RUNNER"
+      DEEP_FILE_PROTECTION: "strict"
+      PIPPI_PROMO_CODE: "Schlawiner"
+      PUBLICATION_HOLD: "true"
+      ADDITIONAL_BUDGET_EUR: "0"
+    ports:
+      - "127.0.0.1:8080:8080"
+    mem_limit: 1600m
+
+volumes:
+  valkey_data:

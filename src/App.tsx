@@ -12,6 +12,9 @@ import {
   Layers,
   Rocket,
   AlertTriangle,
+  Wallet,
+  GitBranch,
+  LayoutGrid,
 } from 'lucide-react';
 import {
   AccessibilityPreferences,
@@ -69,16 +72,44 @@ import { RunnerAvatarSvg } from './components/RunnerAvatarSvg';
 import { BrandOSCenter } from './components/BrandOSCenter';
 import { PippiStarshipMapsQuest } from './components/PippiStarshipMapsQuest';
 import { LicensedBadgesShowcase } from './components/LicensedBadgesShowcase';
+import { DeepFileSkillNotice } from './components/DeepFileSkillNotice';
+import { MarketplaceWallet } from './components/MarketplaceWallet';
+import { FloatingStarBook3D } from './components/FloatingStarBook3D';
+import { PrivacyComplianceCenter } from './components/PrivacyComplianceCenter';
+import { UniverseDiceTactics, DiceRollOutcome } from './components/UniverseDiceTactics';
+import { LangGraphRagTestbench } from './components/LangGraphRagTestbench';
+import { SoloMaintainerMonopolyBoard } from './components/SoloMaintainerMonopolyBoard';
+import { GameGuideExplainer } from './components/GameGuideExplainer';
+import { LangGraphRagRunResult, PlayerSimulationRating } from './engine/langGraphRagSandbox';
 import { useLiveChatSocket } from './hooks/useLiveChatSocket';
 
 type MobilePrimaryTab = 'UNIVERSE' | 'MISSIONEN' | 'CHAT' | 'RANKING' | 'MEIN_AGENT';
 type WorkspacePanel =
   | MobilePrimaryTab
+  | 'MONOPOLY_BOARD'
+  | 'MARKETPLACE'
   | 'STARSHIP_MAPS'
+  | 'RAG_TESTBENCH'
   | 'PROMPT_ARENA'
   | 'SOCIAL_PRIVACY'
   | 'TRUST_CHECKPOINTS'
   | 'BRAND_OS';
+
+const ACTIVE_TAB_LABELS: Record<WorkspacePanel, string> = {
+  UNIVERSE: 'Universe',
+  MONOPOLY_BOARD: 'Monopoly-Spielfeld',
+  MISSIONEN: 'Missionen',
+  MARKETPLACE: 'Marketplace & Wallet',
+  RAG_TESTBENCH: 'LangGraph & RAG Test',
+  CHAT: 'Live Chat',
+  RANKING: 'Ranking & Evidence',
+  MEIN_AGENT: 'Mein Agent',
+  STARSHIP_MAPS: 'Sternenpost & Maps',
+  PROMPT_ARENA: 'Prompt Arena',
+  SOCIAL_PRIVACY: 'Social & Privacy',
+  TRUST_CHECKPOINTS: 'Trust · Quality',
+  BRAND_OS: 'Brand OS',
+};
 
 export function App() {
   const [activeTab, setActiveTab] = useState<WorkspacePanel>('UNIVERSE');
@@ -136,17 +167,6 @@ export function App() {
     };
   }, []);
 
-  const [notifications, setNotifications] = useState<
-    Array<{ id: string; text: string; timestamp: string; read: boolean }>
-  >([
-    {
-      id: 'init-n1',
-      text: 'Universe 7 lokal im DEMO-Modus gestartet. Keine simulierten Live-Spieler aktiv.',
-      timestamp: new Date().toISOString(),
-      read: false,
-    },
-  ]);
-
   const mockAdapter = useMemo(() => new MockGameAdapter(), []);
   const liveAdapter = useMemo(() => new GameApiAdapter(''), []);
   const activeAdapter = runtime.backendReadbackVerified ? liveAdapter : mockAdapter;
@@ -156,11 +176,9 @@ export function App() {
     [missions, selectedMissionId]
   );
 
-  const pushNotification = (text: string) => {
-    setNotifications((prev) => [
-      { id: `n-${Date.now()}-${Math.random()}`, text, timestamp: new Date().toISOString(), read: false },
-      ...prev.slice(0, 24),
-    ]);
+  const pushNotification = (_text: string) => {
+    // Top-right notification bell intentionally removed per user direction;
+    // inline feedback is shown locally inside each active view.
   };
 
   const {
@@ -290,6 +308,215 @@ export function App() {
       );
     }
     setActiveTab('STARSHIP_MAPS');
+  };
+
+  const handleRecordStarshipEvidence = ({
+    missionId,
+    note,
+    hashSha256,
+  }: {
+    missionId: string;
+    note: string;
+    hashSha256: string;
+  }) => {
+    const nowIso = new Date().toISOString();
+    setMissions((prev) =>
+      prev.map((m) =>
+        m.id === missionId ? { ...m, state: 'COMPLETED', updatedAt: nowIso } : m
+      )
+    );
+    setEvidence((prev) => [
+      {
+        id: `ev-starship-${Date.now()}`,
+        missionId,
+        runnerId: profile.runnerId,
+        ownerId: profile.ownerId,
+        kind: 'LOCAL_SIMULATION',
+        pointsAwarded: 0,
+        verified: false,
+        status: 'DEMO_ONLY',
+        hashSha256,
+        createdAt: nowIso,
+        notes: note,
+      },
+      ...prev,
+    ]);
+    pushNotification(`Sternen-Detektiv-Dossier für ${missionId} lokal protokolliert (0 reale Punkte).`);
+  };
+
+  const handleShareStarshipToChat = (message: string) => {
+    const nonce = `starship-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    sendLiveMessage({
+      channel: 'MISSION_CHAT',
+      content: message,
+      nonce,
+      missionId: activeMission?.id,
+      missionTitle: activeMission?.title,
+      missionState: activeMission?.state,
+    });
+    pushNotification('Nischenprodukt-Impuls in den Missions-Chat gesendet.');
+  };
+
+  const handleClaimMonkeyFromBook = () => {
+    const nowIso = new Date().toISOString();
+    setProfile((prev) => {
+      const existing = prev.inventory ?? [];
+      if (existing.some((item) => item.id === 'inv-pippi-monkey')) {
+        return prev;
+      }
+      return {
+        ...prev,
+        inventory: [
+          ...existing,
+          {
+            id: 'inv-pippi-monkey',
+            name: 'Sternen-Äffchen',
+            description:
+              'Trägt ein T-Shirt mit Pferde-Aufdruck und hat hinter dem Ohr noch einen Taler von Pippis Papa.',
+            hasHorseShirt: true,
+            hasTalerBehindEar: true,
+            talerUsed: false,
+            acquiredAt: nowIso,
+          },
+        ],
+      };
+    });
+    pushNotification(
+      'Sternen-Äffchen (mit Pferde-T-Shirt & Taler hinter dem Ohr) ins Inventar aufgenommen!'
+    );
+  };
+
+  const handleRecruitSabrinaFromTaler = () => {
+    const nowIso = new Date().toISOString();
+    setProfile((prev) => {
+      const updatedInventory = (prev.inventory ?? []).map((item) =>
+        item.id === 'inv-pippi-monkey' ? { ...item, talerUsed: true } : item
+      );
+      const allies = prev.teamAllies ?? [];
+      const alreadyInTeam = allies.some((a) => a.id === 'ally-sabrina');
+      return {
+        ...prev,
+        inventory: updatedInventory,
+        teamAllies: alreadyInTeam
+          ? allies
+          : [
+              ...allies,
+              {
+                id: 'ally-sabrina',
+                handle: '#Agentrunner Sabrina',
+                role: 'Team-Gefährtin · Spur- & Strategie-Spezialistin',
+                recruitedVia: 'Taler von Pippis Papa (Sternen-Äffchen)',
+                joinedAt: nowIso,
+              },
+            ],
+      };
+    });
+    sendLiveMessage({
+      channel: 'TEAM_ALLIANCE',
+      content: `${profile.pseudonym} hat den Taler hinter dem Ohr eingelöst und #Agentrunner Sabrina ins Team gerufen!`,
+      nonce: `sabrina-${Date.now()}`,
+    });
+    pushNotification('#Agentrunner Sabrina wurde in dein Team gerufen!');
+  };
+
+  const handleRecordDiceEvidence = async (outcome: DiceRollOutcome) => {
+    const nowIso = new Date().toISOString();
+    const note = `2W6 Taktik-Würfel [${outcome.dice1}+${outcome.dice2}=${outcome.sum}] → Sektor ${outcome.sector} (${outcome.tacticalModifier}${
+      outcome.isUniverse7Resonance ? ' · Universe-7 Resonanz' : ''
+    }, 0 reale Punkte)`;
+    const hashSha256 = await computeSha256Hex(
+      `dice-2w6|${profile.runnerId}|${outcome.dice1}|${outcome.dice2}|${outcome.sector}|${nowIso}`
+    );
+    setEvidence((prev) => [
+      {
+        id: `ev-dice-${Date.now()}`,
+        missionId: activeMission?.id ?? 'digital-trace-001',
+        runnerId: profile.runnerId,
+        ownerId: profile.ownerId,
+        kind: 'LOCAL_SIMULATION',
+        pointsAwarded: 0, // Strictly 0 real points
+        verified: false,
+        status: 'DEMO_ONLY',
+        hashSha256,
+        createdAt: nowIso,
+        notes: note,
+      },
+      ...prev,
+    ]);
+    pushNotification(note);
+  };
+
+  const handleUnlockPaschShield = (outcome: DiceRollOutcome) => {
+    const nowIso = new Date().toISOString();
+    setProfile((prev) => {
+      const existing = prev.inventory ?? [];
+      const shieldIdx = existing.findIndex((i) => i.id === 'inv-dice-pasch-shield');
+      const nextItem = {
+        id: 'inv-dice-pasch-shield',
+        name: 'Taktik-Schild (Pasch-Schutz)',
+        description: `Aktiviert durch 2W6 Pasch (${outcome.dice1}+${outcome.dice2}). Markiert lokale Sandbox-Härte im Inventar (0 reale Punkte).`,
+        acquiredAt: nowIso,
+      };
+      const nextInventory =
+        shieldIdx >= 0
+          ? existing.map((item, idx) => (idx === shieldIdx ? nextItem : item))
+          : [...existing, nextItem];
+      return {
+        ...prev,
+        inventory: nextInventory,
+      };
+    });
+    pushNotification(
+      `Pasch (${outcome.dice1}+${outcome.dice2})! Taktik-Schild (Pasch-Schutz) im Inventar aktualisiert.`
+    );
+  };
+
+  const handleRecordRagTestEvidence = (
+    run: LangGraphRagRunResult,
+    rating?: PlayerSimulationRating
+  ) => {
+    const nowIso = new Date().toISOString();
+    const avg = rating
+      ? ((rating.helpfulness + rating.ragAccuracy + rating.graphControl) / 3).toFixed(1)
+      : '—';
+    const note = `LangGraph+RAG Test (${run.resolvedBranch} · ${run.retrievedChunks.length} Chunks · Status ${run.groundedStatus} · Bewertung ${avg}/5 · 0 reale Punkte)`;
+    setEvidence((prev) => [
+      {
+        id: `ev-rag-${Date.now()}`,
+        missionId: activeMission?.id ?? 'digital-trace-001',
+        runnerId: profile.runnerId,
+        ownerId: profile.ownerId,
+        kind: 'LOCAL_SIMULATION',
+        pointsAwarded: 0,
+        verified: false,
+        status: 'DEMO_ONLY',
+        hashSha256: run.sha256,
+        createdAt: nowIso,
+        notes: note,
+      },
+      ...prev,
+    ]);
+  };
+
+  const handleRecordMonopolyEvidence = async (title: string, notes: string) => {
+    const nowIso = new Date().toISOString();
+    const sha256 = await computeSha256Hex(`${profile.runnerId}|${title}|${nowIso}`);
+    setEvidence((prev) => [
+      {
+        id: `ev-monopoly-${Date.now()}`,
+        missionId: activeMission?.id ?? 'solo-mobile-ux-801',
+        runnerId: profile.runnerId,
+        ownerId: profile.ownerId,
+        kind: 'LOCAL_SIMULATION',
+        pointsAwarded: 0,
+        verified: false,
+        status: 'DEMO_ONLY',
+        hashSha256: sha256,
+        createdAt: nowIso,
+        notes: `${title} — ${notes}`,
+      },
+      ...prev,
+    ]);
   };
 
   const handleExecuteSimulatedRun = async () => {
@@ -466,7 +693,7 @@ export function App() {
   };
 
   const rootClasses = [
-    'min-h-screen bg-[#081229] text-[#F8FAFC] pb-20 lg:pb-10',
+    'min-h-[100dvh] bg-[#081229] text-[#F8FAFC] pb-20 lg:pb-10',
     a11y.largeText ? 'u7-large-text' : '',
     a11y.reducedMotion ? 'u7-reduced-motion' : '',
     a11y.highContrast ? 'u7-high-contrast' : '',
@@ -476,17 +703,18 @@ export function App() {
 
   return (
     <div className={`${rootClasses} relative overflow-x-hidden`}>
-      {/* Subtle Authentic CAPITAL-AI Nebula Atmospheric Backdrop */}
+      {/* Fixed Uploaded Cosmic Nebula Website Background (Glassmorphism Panels Shine Through) */}
       {!a11y.highContrast && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 opacity-15"
+          className="pointer-events-none fixed inset-0 z-0"
         >
           <img
             src="/assets/aistudio/file_00000000f39c81f4887c499d2b487dc0_e426dc1d.png"
             alt=""
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover opacity-75"
           />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#081229]/30 via-[#081229]/20 to-[#081229]/60" />
         </div>
       )}
 
@@ -523,59 +751,69 @@ export function App() {
         </div>
       )}
 
-      {/* Permanent Compact Live HUD */}
+      {/* Permanent Compact Live HUD (Top-Right Notification Bell Removed) */}
       <AgentRunnerHUD
         profile={profile}
         activeMission={activeMission}
         runtime={runtime}
-        notifications={notifications}
-        onMarkNotificationsRead={() =>
-          setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
-        }
         onOpenRuntimeModal={() => setRuntimeModalOpen((o) => !o)}
         onNavigateProfile={() => setActiveTab('MEIN_AGENT')}
         onNavigateMissions={() => setActiveTab('MISSIONEN')}
         onNavigateChat={() => setActiveTab('CHAT')}
       />
 
-      {/* Desktop Sub-Navigation Bar */}
+      {/* Desktop Sub-Navigation Bar (3 Universe-7 colors per menu item alongside cyan/gray) */}
       <nav
         aria-label="Universe 7 Bereiche"
-        className="hidden lg:block border-b border-slate-400/15 bg-[#081229]/90"
+        className="relative z-30 hidden lg:block border-b border-[#67E8F9]/25 bg-[#081229]/75 backdrop-blur-xl"
       >
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-6 py-2.5">
           <div className="flex items-center gap-1.5 overflow-x-auto">
             {[
-              { id: 'UNIVERSE', label: 'Universe', icon: Compass },
-              { id: 'MISSIONEN', label: 'Missionen', icon: Target },
+              { id: 'UNIVERSE', label: 'Universe', icon: Compass, colors: ['#67E8F9', '#B794F4', '#F9BF21'] },
+              { id: 'MONOPOLY_BOARD', label: 'Monopoly-Spielfeld', icon: LayoutGrid, colors: ['#F9BF21', '#4ADE80', '#67E8F9'] },
+              { id: 'MISSIONEN', label: 'Missionen', icon: Target, colors: ['#4ADE80', '#60A5FA', '#F9BF21'] },
+              { id: 'RAG_TESTBENCH', label: 'LangGraph & RAG', icon: GitBranch, colors: ['#67E8F9', '#4ADE80', '#B794F4'] },
+              { id: 'MARKETPLACE', label: 'Marketplace & Wallet', icon: Wallet, colors: ['#B794F4', '#F9BF21', '#4ADE80'] },
               {
                 id: 'STARSHIP_MAPS',
                 label: pippiFound ? 'Sternenpost & Maps ★' : 'Sternenpost & Maps',
                 icon: Rocket,
+                colors: ['#F9A8D4', '#67E8F9', '#F9BF21'],
               },
-              { id: 'PROMPT_ARENA', label: 'Prompt Arena', icon: Sparkles },
-              { id: 'SOCIAL_PRIVACY', label: 'Social & Privacy', icon: Share2 },
-              { id: 'RANKING', label: 'Ranking & Evidence', icon: Trophy },
-              { id: 'TRUST_CHECKPOINTS', label: 'Trust · Quality · Tests', icon: ShieldCheck },
-              { id: 'BRAND_OS', label: 'Brand OS', icon: Layers },
-              { id: 'MEIN_AGENT', label: 'Mein Agent (Genesis)', icon: User },
+              { id: 'PROMPT_ARENA', label: 'Prompt Arena', icon: Sparkles, colors: ['#F9BF21', '#F87171', '#B794F4'] },
+              { id: 'SOCIAL_PRIVACY', label: 'Social & Privacy', icon: Share2, colors: ['#F87171', '#F9A8D4', '#60A5FA'] },
+              { id: 'RANKING', label: 'Ranking & Evidence', icon: Trophy, colors: ['#F9BF21', '#4ADE80', '#67E8F9'] },
+              { id: 'TRUST_CHECKPOINTS', label: 'Trust · Quality · Tests', icon: ShieldCheck, colors: ['#F87171', '#4ADE80', '#60A5FA'] },
+              { id: 'BRAND_OS', label: 'Brand OS', icon: Layers, colors: ['#60A5FA', '#B794F4', '#F9A8D4'] },
+              { id: 'MEIN_AGENT', label: 'Mein Agent (Genesis)', icon: User, colors: ['#4ADE80', '#F9A8D4', '#67E8F9'] },
             ].map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
+              const [cBorder, cIcon, cDot] = item.colors;
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id as WorkspacePanel)}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  style={{
+                    borderColor: active ? cIcon : `${cBorder}70`,
+                    boxShadow: active ? `0 0 14px ${cBorder}35` : undefined,
+                  }}
+                  className={`flex min-h-[44px] items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-semibold transition-all whitespace-nowrap shrink-0 backdrop-blur-md ${
                     active
-                      ? 'bg-[#67E8F9]/15 text-[#67E8F9]'
-                      : 'text-slate-300 hover:bg-slate-800/60 hover:text-[#F8FAFC]'
+                      ? 'bg-[#0d1b3a]/95 text-[#F8FAFC]'
+                      : 'bg-[#081229]/75 text-slate-200 hover:bg-[#0d1b3a]/90'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{item.label}</span>
+                  <span
+                    className="h-2 w-2 rounded-full shrink-0"
+                    style={{ backgroundColor: cDot }}
+                    aria-hidden="true"
+                  />
+                  <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: cIcon }} aria-hidden="true" />
+                  <span style={{ color: active ? cBorder : undefined }}>{item.label}</span>
                 </button>
               );
             })}
@@ -586,13 +824,17 @@ export function App() {
               type="button"
               onClick={() => setDesktopChatOpen((o) => !o)}
               aria-pressed={desktopChatOpen}
-              className={`flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
+              style={{
+                borderColor: desktopChatOpen ? '#F9BF21' : '#F9A8D490',
+              }}
+              className={`flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold whitespace-nowrap backdrop-blur-md ${
                 desktopChatOpen
-                  ? 'border-[#F9BF21] bg-[#F9BF21]/15 text-[#F9BF21]'
-                  : 'border-slate-400/25 text-slate-200 hover:border-[#67E8F9]'
+                  ? 'bg-[#F9BF21]/15 text-[#F9BF21]'
+                  : 'bg-[#081229]/75 text-slate-200 hover:bg-[#0d1b3a]/90'
               }`}
             >
-              <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="h-2 w-2 rounded-full bg-[#4ADE80]" aria-hidden="true" />
+              <MessageSquare className="h-3.5 w-3.5 text-[#F9A8D4]" aria-hidden="true" />
               <span>{desktopChatOpen ? 'Chat ausblenden' : 'Chat einblenden'}</span>
             </button>
 
@@ -600,9 +842,13 @@ export function App() {
               type="button"
               onClick={() => setRuntimeModalOpen((o) => !o)}
               aria-pressed={runtimeModalOpen}
-              className="flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-400/25 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-[#67E8F9] whitespace-nowrap"
+              style={{
+                borderColor: runtimeModalOpen ? '#67E8F9' : '#B794F490',
+              }}
+              className="flex min-h-[44px] items-center gap-1.5 rounded-lg border bg-[#081229]/75 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-[#0d1b3a]/90 whitespace-nowrap backdrop-blur-md"
             >
-              <Sliders className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="h-2 w-2 rounded-full bg-[#60A5FA]" aria-hidden="true" />
+              <Sliders className="h-3.5 w-3.5 text-[#B794F4]" aria-hidden="true" />
               <span>Modus & A11y</span>
             </button>
           </div>
@@ -624,36 +870,60 @@ export function App() {
           />
         )}
 
-        {/* Mobile Quick Utility Strip (Starship Maps / Prompt Arena / Social / Trust / Brand OS) */}
+        {/* Mobile Quick Utility Strip (3 Universe-7 colors per item) */}
         <div className="flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
           {[
+            { id: 'MONOPOLY_BOARD', label: 'Monopoly-Spielfeld', colors: ['#F9BF21', '#4ADE80', '#67E8F9'] },
+            { id: 'RAG_TESTBENCH', label: 'LangGraph & RAG', colors: ['#67E8F9', '#4ADE80', '#B794F4'] },
+            { id: 'MARKETPLACE', label: 'Marketplace & Wallet', colors: ['#B794F4', '#F9BF21', '#4ADE80'] },
             {
               id: 'STARSHIP_MAPS',
               label: pippiFound ? 'Sternenpost & Maps ★' : 'Sternenpost & Maps',
+              colors: ['#F9A8D4', '#67E8F9', '#F9BF21'],
             },
-            { id: 'PROMPT_ARENA', label: 'Prompt Arena' },
-            { id: 'SOCIAL_PRIVACY', label: 'Social & Privacy' },
-            { id: 'TRUST_CHECKPOINTS', label: 'Trust · Checkpoints · Tests' },
-            { id: 'BRAND_OS', label: 'Brand OS' },
-          ].map((sec) => (
-            <button
-              key={sec.id}
-              type="button"
-              onClick={() => setActiveTab(sec.id as WorkspacePanel)}
-              className={`min-h-[38px] shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
-                activeTab === sec.id
-                  ? 'border-[#F9BF21] bg-[#F9BF21]/15 text-[#F9BF21]'
-                  : 'border-slate-400/20 bg-[#0a1633] text-slate-300'
-              }`}
-            >
-              {sec.label}
-            </button>
-          ))}
+            { id: 'PROMPT_ARENA', label: 'Prompt Arena', colors: ['#F9BF21', '#F87171', '#B794F4'] },
+            { id: 'SOCIAL_PRIVACY', label: 'Social & Privacy', colors: ['#F87171', '#F9A8D4', '#60A5FA'] },
+            { id: 'TRUST_CHECKPOINTS', label: 'Trust · Checkpoints · Tests', colors: ['#4ADE80', '#60A5FA', '#F87171'] },
+            { id: 'BRAND_OS', label: 'Brand OS', colors: ['#60A5FA', '#B794F4', '#67E8F9'] },
+          ].map((sec) => {
+            const active = activeTab === sec.id;
+            const [c1, c2, c3] = sec.colors;
+            return (
+              <button
+                key={sec.id}
+                type="button"
+                onClick={() => setActiveTab(sec.id as WorkspacePanel)}
+                style={{
+                  borderColor: active ? c2 : `${c1}80`,
+                  color: active ? c2 : '#F8FAFC',
+                }}
+                className={`min-h-[44px] shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold whitespace-nowrap backdrop-blur-md ${
+                  active ? 'bg-[#0d1b3a]/95' : 'bg-[#081229]/80'
+                }`}
+              >
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c3 }} aria-hidden="true" />
+                <span>{sec.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* View: UNIVERSE (Desktop 3-Column: Left Missions, Center Galaxy Map, Right AgentRunner & Evidence) */}
         {activeTab === 'UNIVERSE' && (
           <div className="space-y-5">
+            <GameGuideExplainer
+              selectedSector={selectedSector}
+              a11y={a11y}
+              onSelectSector={handleSelectSector}
+              onOpenStartMission={() => {
+                setSelectedMissionId('digital-trace-001');
+                setActiveTab('MISSIONEN');
+              }}
+              onOpenMonopoly={() => setActiveTab('MONOPOLY_BOARD')}
+              onOpenA11ySettings={() => setRuntimeModalOpen(true)}
+              onUpdateA11y={setA11y}
+            />
+
             <div className="grid gap-5 lg:grid-cols-12 items-start">
               {/* Left Column: Mission Navigation */}
               <div className="lg:col-span-3 order-2 lg:order-1">
@@ -687,12 +957,23 @@ export function App() {
                   onOpenGenesis={() => setActiveTab('MEIN_AGENT')}
                 />
 
+                <UniverseDiceTactics
+                  reducedMotion={a11y.reducedMotion}
+                  hasPaschShield={Boolean(
+                    (profile.inventory ?? []).some((i) => i.id === 'inv-dice-pasch-shield')
+                  )}
+                  onApplySector={(sector) => handleSelectSector(sector)}
+                  onRecordDiceEvidence={handleRecordDiceEvidence}
+                  onUnlockPaschShield={handleUnlockPaschShield}
+                />
+
                 {activeMission && (
                   <MissionDetail
                     mission={activeMission}
                     runtimeMode={runtime.mode}
                     onTransitionState={handleTransitionMissionState}
                     onSolveDigitalTrace={handleSolveDigitalTrace}
+                    onOpenStarshipMode={() => setActiveTab('STARSHIP_MAPS')}
                   />
                 )}
               </div>
@@ -756,14 +1037,60 @@ export function App() {
             </div>
           </div>
 
+          <SoloMaintainerMonopolyBoard
+            profile={profile}
+            reducedMotion={a11y.reducedMotion}
+            onSelectSector={(sector) => handleSelectSector(sector)}
+            onOpenLinkedMission={(missionId) => {
+              setSelectedMissionId(missionId);
+              setActiveTab('MISSIONEN');
+            }}
+            onRecordBoardEvidence={handleRecordMonopolyEvidence}
+          />
+
           <LicensedBadgesShowcase
             activeSector={selectedSector}
             onSelectSector={(sector) => handleSelectSector(sector)}
           />
+          <DeepFileSkillNotice onNotify={pushNotification} />
         </div>
         )}
 
-        {/* View: STARSHIP_MAPS (Hidden Pippi Quest + Live Google Maps + 1 Light-Year Physics + Schlawiner Promo) */}
+        {/* View: MONOPOLY_BOARD (Dedicated Solo-Maintainer Monopoly Arena) */}
+        {activeTab === 'MONOPOLY_BOARD' && (
+          <SoloMaintainerMonopolyBoard
+            profile={profile}
+            reducedMotion={a11y.reducedMotion}
+            onSelectSector={(sector) => handleSelectSector(sector)}
+            onOpenLinkedMission={(missionId) => {
+              setSelectedMissionId(missionId);
+              setActiveTab('MISSIONEN');
+            }}
+            onRecordBoardEvidence={handleRecordMonopolyEvidence}
+          />
+        )}
+
+        {/* View: RAG_TESTBENCH (Interactive LangGraph + RAG Player Simulation Testbench) */}
+        {activeTab === 'RAG_TESTBENCH' && (
+          <LangGraphRagTestbench
+            runnerName={profile.pseudonym}
+            onRecordTestEvidence={handleRecordRagTestEvidence}
+            onNotify={pushNotification}
+          />
+        )}
+
+        {/* View: MARKETPLACE (MetaMask + Massive Polygon + Future Stripe + Registered Agent Prompts) */}
+        {activeTab === 'MARKETPLACE' && (
+          <MarketplaceWallet
+            runnerName={profile.pseudonym}
+            profile={profile}
+            promptDrafts={promptDrafts}
+            onOpenProfile={() => setActiveTab('MEIN_AGENT')}
+            onNotify={pushNotification}
+          />
+        )}
+
+        {/* View: STARSHIP_MAPS (Hidden Pippi Quest + Live Google Maps + 1 Light-Year Physics + Schlawiner Promo + Starship Rules & Niche Cases) */}
         {activeTab === 'STARSHIP_MAPS' && (
           <PippiStarshipMapsQuest
             pippiFound={pippiFound}
@@ -771,6 +1098,8 @@ export function App() {
             mapsQuotaExceeded={mapsQuotaExceeded}
             runnerName={profile.pseudonym}
             onFocusUniverseSearch={() => setActiveTab('UNIVERSE')}
+            onRecordEvidence={handleRecordStarshipEvidence}
+            onShareToChat={handleShareStarshipToChat}
             onNotify={pushNotification}
           />
         )}
@@ -795,6 +1124,7 @@ export function App() {
                     runtimeMode={runtime.mode}
                     onTransitionState={handleTransitionMissionState}
                     onSolveDigitalTrace={handleSolveDigitalTrace}
+                    onOpenStarshipMode={() => setActiveTab('STARSHIP_MAPS')}
                   />
                 )}
                 <SkillTree
@@ -853,6 +1183,7 @@ export function App() {
               runtime={runtime}
               adapter={activeAdapter}
               onUpdateProfile={setProfile}
+              onClickTalerRecruitSabrina={handleRecruitSabrinaFromTaler}
               onNotify={pushNotification}
             />
             <SkillTree
@@ -861,6 +1192,7 @@ export function App() {
                 missions.filter((m) => m.state === 'COMPLETED' || m.state === 'VERIFIED').length
               }
             />
+            <DeepFileSkillNotice onNotify={pushNotification} />
           </div>
         )}
 
@@ -880,16 +1212,24 @@ export function App() {
 
         {/* View: SOCIAL & PRIVACY */}
         {activeTab === 'SOCIAL_PRIVACY' && (
-          <div className="grid gap-5 lg:grid-cols-12 items-start">
-            <div className="lg:col-span-7">
-              <SocialChallengeArena
-                runnerName={profile.pseudonym}
-                onNotify={pushNotification}
-              />
+          <div className="space-y-5">
+            <div className="grid gap-5 lg:grid-cols-12 items-start">
+              <div className="lg:col-span-7">
+                <SocialChallengeArena
+                  runnerName={profile.pseudonym}
+                  onNotify={pushNotification}
+                />
+              </div>
+              <div className="lg:col-span-5">
+                <PrivacyChallenge onNotify={pushNotification} />
+              </div>
             </div>
-            <div className="lg:col-span-5">
-              <PrivacyChallenge onNotify={pushNotification} />
-            </div>
+            <PrivacyComplianceCenter
+              profile={profile}
+              runtime={runtime}
+              a11y={a11y}
+              onNotify={pushNotification}
+            />
           </div>
         )}
 
@@ -903,6 +1243,12 @@ export function App() {
               onAdvanceStage={() => setCurrentStage((s) => getNextLangGraphStage(s))}
               onExecuteSimulatedRun={handleExecuteSimulatedRun}
               onRollbackCandidate={handleRollbackCandidate}
+            />
+            <PrivacyComplianceCenter
+              profile={profile}
+              runtime={runtime}
+              a11y={a11y}
+              onNotify={pushNotification}
             />
             <CheckpointManager
               profile={profile}
@@ -943,33 +1289,65 @@ export function App() {
         )}
       </main>
 
-      {/* Mobile Fixed Bottom Navigation (5 Canonical Tabs, <= 56px height) */}
+      {/* Interactive Floating 3D Star Book (Halb aufgeklappt, gewölbte Blätter, Swipe, im Profil steuerbar) */}
+      <FloatingStarBook3D
+        visible={profile.starbookVisible !== false}
+        selectedSector={selectedSector}
+        activeTabLabel={ACTIVE_TAB_LABELS[activeTab]}
+        currentStage={currentStage}
+        missions={missions}
+        profile={profile}
+        pippiFound={pippiFound}
+        reducedMotion={a11y.reducedMotion}
+        onSelectSector={handleSelectSector}
+        onHideBook={() =>
+          setProfile((prev) => ({
+            ...prev,
+            starbookVisible: false,
+          }))
+        }
+        onClaimMonkey={handleClaimMonkeyFromBook}
+        onClickTalerRecruitSabrina={handleRecruitSabrinaFromTaler}
+        onOpenCompliance={() => setActiveTab('SOCIAL_PRIVACY')}
+        onOpenPippiMission={() => {
+          setSelectedMissionId('digital-trace-001');
+          setActiveTab('MISSIONEN');
+        }}
+      />
+
+      {/* Mobile Fixed Bottom Navigation (5 Canonical Tabs with 3 Universe-7 colors each) */}
       <nav
         aria-label="Mobile Hauptnavigation"
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-400/20 bg-[#081229]/95 backdrop-blur-md lg:hidden pb-safe"
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#67E8F9]/30 bg-[#081229]/85 backdrop-blur-xl lg:hidden pb-safe"
       >
-        <div className="grid grid-cols-5 items-center h-14">
+        <div className="grid grid-cols-5 items-center h-14 gap-1 px-1">
           {[
-            { id: 'UNIVERSE', label: 'Universe', icon: Compass },
-            { id: 'MISSIONEN', label: 'Missionen', icon: Target },
-            { id: 'CHAT', label: 'Chat', icon: MessageSquare },
-            { id: 'RANKING', label: 'Ranking', icon: Trophy },
-            { id: 'MEIN_AGENT', label: 'Mein Agent', icon: User },
+            { id: 'UNIVERSE', label: 'Universe', icon: Compass, colors: ['#67E8F9', '#B794F4', '#F9BF21'] },
+            { id: 'MISSIONEN', label: 'Missionen', icon: Target, colors: ['#4ADE80', '#60A5FA', '#F9BF21'] },
+            { id: 'CHAT', label: 'Chat', icon: MessageSquare, colors: ['#F9A8D4', '#B794F4', '#67E8F9'] },
+            { id: 'RANKING', label: 'Ranking', icon: Trophy, colors: ['#F9BF21', '#4ADE80', '#F87171'] },
+            { id: 'MEIN_AGENT', label: 'Mein Agent', icon: User, colors: ['#60A5FA', '#F9A8D4', '#4ADE80'] },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
+            const [cBorder, cIcon, cLabel] = tab.colors;
             return (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as MobilePrimaryTab)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-[48px] min-w-[48px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-                  active ? 'text-[#67E8F9]' : 'text-slate-400 hover:text-slate-200'
+                style={{
+                  borderColor: active ? cBorder : `${cBorder}45`,
+                }}
+                className={`flex min-h-[46px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-lg border text-[10px] font-semibold transition-colors ${
+                  active ? 'bg-[#0d1b3a]/90' : 'bg-[#081229]/45'
                 }`}
               >
-                <Icon className="h-5 w-5" aria-hidden="true" />
-                <span className="truncate max-w-full px-1">{tab.label}</span>
+                <Icon className="h-4 w-4" style={{ color: cIcon }} aria-hidden="true" />
+                <span className="truncate max-w-full px-1" style={{ color: active ? cLabel : '#E2E8F0' }}>
+                  {tab.label}
+                </span>
               </button>
             );
           })}

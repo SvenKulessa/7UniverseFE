@@ -12,6 +12,18 @@
   "productStatus": "PRIVATE_DEMO_ONLY",
   "publicationStatus": "HOLD",
   "additionalBudgetEur": 0,
+  "pippiAgentMetadata": {
+    "id": "pippi-agent-fictional",
+    "classification": "Fiktive Spielmission – keine reale Vermisstenmeldung.",
+    "promoCode": "Schlawiner",
+    "bundle": "Enterprise Bundle mit Learning Hub Paket (2 Wochen frei, 100 % Rabatt, DEMO_ONLY)",
+    "avatarAsset": "/assets/aistudio/file_00000000c41881f4b5445ff71d6e3781_c5441b43.png",
+    "race3Asset": "/assets/aistudio/file_000000002a6082439e9b9100ba616d28_eb2b9d33.png"
+  },
+  "securityAndExtensibility": {
+    "deepFileProtection": "Aktiv (SHA-256 Verifikation, Owner-Isolation, NETWORK=DENY, CREDENTIALS=DENY)",
+    "agentSkillUpload": "Lokaler SKILL.md / JSON Skill-Upload mit UNTRUSTED_DATA Sandbox-Prüfung (DEMO_ONLY)"
+  },
   "tokens": {
     "sectors": {
       "product": "#67E8F9",

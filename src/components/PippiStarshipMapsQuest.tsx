@@ -38,6 +38,7 @@ import {
 } from '../data/starshipQuestData';
 import { computeSha256Hex } from '../engine/gameSecurity';
 import { LicensedBadgesShowcase } from './LicensedBadgesShowcase';
+import { StarshipRulesAndCases } from './StarshipRulesAndCases';
 
 interface PippiStarshipMapsQuestProps {
   pippiFound: boolean;
@@ -45,6 +46,8 @@ interface PippiStarshipMapsQuestProps {
   mapsQuotaExceeded: boolean;
   runnerName: string;
   onFocusUniverseSearch: () => void;
+  onRecordEvidence?: (params: { missionId: string; note: string; hashSha256: string }) => void;
+  onShareToChat?: (message: string) => void;
   onNotify: (text: string) => void;
 }
 
@@ -204,6 +207,8 @@ export const PippiStarshipMapsQuest: React.FC<PippiStarshipMapsQuestProps> = ({
   mapsQuotaExceeded,
   runnerName,
   onFocusUniverseSearch,
+  onRecordEvidence,
+  onShareToChat,
   onNotify,
 }) => {
   const [friends, setFriends] = useState<FriendStarshipContact[]>(INITIAL_FRIEND_CONTACTS);
@@ -359,50 +364,66 @@ export const PippiStarshipMapsQuest: React.FC<PippiStarshipMapsQuestProps> = ({
     }
   };
 
-  // Locked pre-discovery state directing the user back to find the hidden Pippi image
+  // Pre-discovery view: Starship Rules & Detective Niche Cases remain fully playable & accessible!
   if (!pippiFound) {
     return (
-      <section
-        aria-label="Versteckte Pippi-Spur & Sternenpost-Quest"
-        className="u7-panel overflow-hidden rounded-2xl border border-[#F9BF21]/35 bg-[#0a1633]/90"
-      >
-        <div className="h-1.5 w-full u7-spectrum-bar" aria-hidden="true" />
-        <div className="p-6 text-center space-y-4">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#F9A8D4]/45 bg-[#081229]">
-            <Lock className="h-7 w-7 text-[#F9A8D4]" aria-hidden="true" />
+      <div className="space-y-5">
+        <StarshipRulesAndCases
+          runnerName={runnerName}
+          onRecordEvidence={onRecordEvidence}
+          onShareToChat={onShareToChat}
+          onNotify={onNotify}
+        />
+
+        <section
+          aria-label="Versteckte Pippi-Spur & Sternenpost-Quest"
+          className="u7-panel u7-glass overflow-hidden rounded-2xl border border-[#F9BF21]/45"
+        >
+          <div className="h-1.5 w-full u7-spectrum-bar" aria-hidden="true" />
+          <div className="p-6 text-center space-y-4">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#F9A8D4]/45 bg-[#081229]">
+              <Lock className="h-7 w-7 text-[#F9A8D4]" aria-hidden="true" />
+            </div>
+            <h2 className="font-display text-xl font-bold text-[#F8FAFC]">
+              Geheimes Deep-Space Signal noch unentdeckt (Live Maps & 1-Lj-Post)
+            </h2>
+            <p className="mx-auto max-w-xl text-sm text-slate-300">
+              Im Universe-7-Spielfeld ist das getarnte Pippi-Avatar-Bild nahezu unsichtbar verborgen.
+              Sobald du es im Spielfeld findest und anklickst, schaltest du zusätzlich den
+              Live-Google-Maps-Versand des Raumschiff-Badges (1 Lichtjahr), die Physik-Berechnung
+              und den Learning-Hub-Promo-Code frei.
+            </p>
+            <div className="mx-auto max-w-md rounded-xl border border-[#67E8F9]/30 bg-[#081229] p-3 text-xs text-slate-300">
+              Such-Hinweis: Scanne den äußeren Deep-Space-Quadranten unten rechts auf der
+              Universe-7-Karte (oder nutze Tab-Navigation zum getarnten Signal).
+            </div>
+            <button
+              type="button"
+              onClick={onFocusUniverseSearch}
+              className="min-h-[48px] inline-flex items-center gap-2 rounded-xl bg-[#F9BF21] px-5 py-2.5 text-xs font-bold text-[#081229] hover:bg-[#F9BF21]/90"
+            >
+              <Compass className="h-4 w-4" aria-hidden="true" />
+              <span>Zurück zum Universe-Spielfeld (Signal suchen)</span>
+            </button>
           </div>
-          <h2 className="font-display text-xl font-bold text-[#F8FAFC]">
-            Geheimes Deep-Space Signal noch unentdeckt
-          </h2>
-          <p className="mx-auto max-w-xl text-sm text-slate-300">
-            Im Universe-7-Spielfeld ist das getarnte Pippi-Avatar-Bild nahezu unsichtbar verborgen.
-            Sobald du es im Spielfeld findest und anklickst, erhältst du die Hinweise zur nächsten
-            Aufgabe, schaltest den Live-Google-Maps-Versand des Raumschiff-Badges (1 Lichtjahr),
-            die Physik-Berechnung und deinen Learning-Hub-Promo-Code frei.
-          </p>
-          <div className="mx-auto max-w-md rounded-xl border border-[#67E8F9]/30 bg-[#081229] p-3 text-xs text-slate-300">
-            Such-Hinweis: Scanne den äußeren Deep-Space-Quadranten unten rechts auf der
-            Universe-7-Karte (oder nutze Tab-Navigation zum getarnten Signal).
-          </div>
-          <button
-            type="button"
-            onClick={onFocusUniverseSearch}
-            className="min-h-[48px] inline-flex items-center gap-2 rounded-xl bg-[#F9BF21] px-5 py-2.5 text-xs font-bold text-[#081229] hover:bg-[#F9BF21]/90"
-          >
-            <Compass className="h-4 w-4" aria-hidden="true" />
-            <span>Zurück zum Universe-Spielfeld (Signal suchen)</span>
-          </button>
-        </div>
-      </section>
+        </section>
+      </div>
     );
   }
 
   return (
     <div className="space-y-5">
+      <StarshipRulesAndCases
+        runnerName={runnerName}
+        onRecordEvidence={onRecordEvidence}
+        onShareToChat={onShareToChat}
+        onNotify={onNotify}
+      />
+
       {/* 1. Pippi Discovery Confirmation & Hints to Next Task */}
       <section
         aria-label="Pippi entdeckt – Hinweise zur nächsten Aufgabe"
-        className="u7-panel overflow-hidden rounded-2xl border border-[#F9A8D4]/50 bg-[#0a1633]/95"
+        className="u7-panel u7-glass overflow-hidden rounded-2xl border border-[#F9A8D4]/50"
       >
         <div className="h-1.5 w-full u7-spectrum-bar" aria-hidden="true" />
         <div className="p-4 sm:p-5 space-y-4">

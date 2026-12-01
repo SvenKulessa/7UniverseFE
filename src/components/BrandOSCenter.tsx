@@ -46,7 +46,7 @@ export const BrandOSCenter: React.FC<BrandOSCenterProps> = ({ profile, onNotify 
 
   // Intelligent Profile Generator State
   const [entityKind, setEntityKind] = useState<ProfileEntityKind>('KI_AGENT');
-  const [entityName, setEntityName] = useState(profile.pseudonym || 'NovaOrbit');
+  const [entityName, setEntityName] = useState(profile.pseudonym || 'CapitalRunner-7');
   const [entityRoleLabel, setEntityRoleLabel] = useState('Evidence & RAG Specialist');
   const [entitySectorColor, setEntitySectorColor] = useState('#67E8F9');
   const [entityPermissionNote] = useState('BERECHTIGUNG: READ_ONLY_DEMO (getrennt von Rolle)');
@@ -360,9 +360,18 @@ export const BrandOSCenter: React.FC<BrandOSCenterProps> = ({ profile, onNotify 
         </span>
       </div>
 
-      {/* Sub-Section Tabs */}
+      {/* Sub-Section Tabs (3 Universe-7 colors per tab) */}
       <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Brand OS Bereiche">
-        {BRAND_KIT_TABS.map((t) => {
+        {BRAND_KIT_TABS.map((t, idx) => {
+          const triads: Array<[string, string, string]> = [
+            ['#67E8F9', '#B794F4', '#F9BF21'],
+            ['#4ADE80', '#60A5FA', '#F9BF21'],
+            ['#F9A8D4', '#B794F4', '#67E8F9'],
+            ['#F9BF21', '#4ADE80', '#60A5FA'],
+            ['#60A5FA', '#F9A8D4', '#67E8F9'],
+            ['#F87171', '#4ADE80', '#F9BF21'],
+          ];
+          const [cBorder, cText, cDot] = triads[idx % triads.length];
           const active = section === t.id;
           return (
             <button
@@ -371,13 +380,16 @@ export const BrandOSCenter: React.FC<BrandOSCenterProps> = ({ profile, onNotify 
               role="tab"
               aria-selected={active}
               onClick={() => setSection(t.id as BrandOsSection)}
-              className={`min-h-[44px] shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors ${
-                active
-                  ? 'border-[#67E8F9] bg-[#67E8F9]/15 text-[#67E8F9]'
-                  : 'border-slate-400/20 bg-[#081229] text-slate-300 hover:border-slate-300/45'
+              style={{
+                borderColor: active ? cText : `${cBorder}80`,
+                boxShadow: active ? `0 0 12px ${cBorder}35` : undefined,
+              }}
+              className={`min-h-[44px] shrink-0 inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-colors backdrop-blur-md ${
+                active ? 'bg-[#0d1b3a]/90' : 'bg-[#081229]/65 hover:bg-[#0d1b3a]/75'
               }`}
             >
-              {t.label}
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cDot }} aria-hidden="true" />
+              <span style={{ color: active ? cText : '#F8FAFC' }}>{t.label}</span>
             </button>
           );
         })}
